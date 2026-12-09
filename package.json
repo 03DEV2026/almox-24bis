@@ -1,0 +1,12 @@
+{
+  "name": "almox-24bis",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:banco": "node tests/banco.test.mjs",
+    "test:carga": "node tests/carga.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  }
+}

@@ -1,0 +1,56 @@
+// Molde padrão de todos os módulos: a lista, a ficha e o formulário
+// são montados a partir desta configuração. Para mudar um módulo, mude a config.
+
+export type TipoValor = 'texto' | 'moeda' | 'data' | 'numero' | 'etapa' | 'situacao' | 'sim_nao'
+
+export type Coluna = {
+  campo: string
+  titulo: string
+  tipo?: TipoValor
+}
+
+export type Campo = {
+  campo: string
+  titulo: string
+  tipo: 'texto' | 'textarea' | 'moeda' | 'numero' | 'data' | 'opcoes' | 'ref' | 'sim_nao'
+  opcoes?: { valor: string; rotulo: string }[]
+  ref?: { tabela: string; rotulo: string; filtro?: Record<string, unknown> }
+  obrigatorio?: boolean
+  ajuda?: string
+}
+
+export type Vinculo = {
+  titulo: string
+  modulo: string // chave do módulo de destino (para abrir a ficha)
+  visao: string
+  campoFk: string // coluna na visão que aponta para o registro atual
+  colunas: Coluna[]
+  novo?: { campoFk: string } // botão "+ novo" já ligado ao registro atual
+}
+
+export type FiltroRapido = {
+  rotulo: string
+  aplicar: Record<string, unknown> // igualdades (campo = valor); valor null → "é nulo"
+  situacoes?: string[]
+}
+
+export type Modulo = {
+  chave: string // rota: /empenhos
+  titulo: string
+  singular: string
+  grupo: string
+  tabela: string // tabela base (gravação)
+  visao: string // visão de leitura
+  etapas?: string // módulo no catálogo de etapas (geralmente = tabela)
+  colunas: Coluna[]
+  campos: Campo[]
+  buscaEm: string[]
+  ordem?: { campo: string; asc?: boolean }
+  filtroFixo?: Record<string, unknown>
+  filtrosRapidos?: FiltroRapido[]
+  vinculos?: Vinculo[]
+  somenteLeitura?: boolean
+  semCodigo?: boolean // cadastros não têm código legível
+  codigoDigitado?: boolean // NE e NC: o código é o número do SIAFI, digitado
+  descricao?: string // frase curta no topo da lista
+}
