@@ -1,3 +1,7 @@
+import {
+  Archive, ArrowRightLeft, Boxes, Building2, ClipboardCheck, ClipboardList, FileSignature, FileText, Landmark,
+  Package, PackageOpen, Receipt, Repeat, Shield, ShoppingCart, Tags, Truck, Users, Wallet, Zap,
+} from 'lucide-react'
 import type { Campo, Coluna, Modulo } from './tipos'
 
 // ---- referências usadas em vários formulários ----
@@ -65,7 +69,7 @@ const vinculosEmpenho: Modulo['vinculos'] = [
 export const MODULOS: Modulo[] = [
   // =================== ORÇAMENTO ===================
   {
-    chave: 'creditos', titulo: 'Créditos (NC)', singular: 'Nota de crédito', grupo: 'Orçamento',
+    chave: 'creditos', icone: Wallet, titulo: 'Notas de crédito', singular: 'Nota de crédito', grupo: 'Orçamento', sigla: 'NC',
     tabela: 'credito', visao: 'v_credito', codigoDigitado: true,
     descricao: 'Notas de crédito recebidas, quanto já foi empenhado e o saldo.',
     colunas: [
@@ -83,7 +87,7 @@ export const MODULOS: Modulo[] = [
     buscaEm: ['codigo', 'orgao', 'pi', 'finalidade'],
   },
   {
-    chave: 'empenhos', titulo: 'Empenhos (NE)', singular: 'Empenho', grupo: 'Orçamento',
+    chave: 'empenhos', icone: FileText, titulo: 'Empenhos', singular: 'Empenho', grupo: 'Orçamento', sigla: 'NE',
     tabela: 'empenho', visao: 'v_empenho', codigoDigitado: true,
     descricao: 'A etapa do empenho é calculada pelas NFs, liquidações e SIAFI; emitida, enviada e anulada são manuais.',
     colunas: colunasEmpenho, campos: camposEmpenho, vinculos: vinculosEmpenho,
@@ -98,7 +102,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    chave: 'epc', titulo: 'EPC e reempenho', singular: 'Item do plano EPC', grupo: 'Orçamento',
+    chave: 'epc', icone: Repeat, titulo: 'Plano EPC', singular: 'Item do plano EPC', grupo: 'Orçamento', sigla: 'EPC',
     tabela: 'epc_destino', visao: 'v_epc', etapas: 'epc_destino',
     descricao: 'Empenhos de proteção de crédito: de qual NE sai o recurso e em que item será reempenhado.',
     colunas: [
@@ -118,7 +122,7 @@ export const MODULOS: Modulo[] = [
     buscaEm: ['ne_origem', 'item', 'finalidade', 'ne_origem_fornecedor'],
   },
   {
-    chave: 'restos', titulo: 'Restos a pagar', singular: 'Empenho em RP', grupo: 'Orçamento',
+    chave: 'restos', icone: Archive, titulo: 'Restos a pagar', singular: 'Empenho em RP', grupo: 'Orçamento', sigla: 'RP',
     tabela: 'empenho', visao: 'v_empenho', etapas: 'empenho', codigoDigitado: true,
     filtroFixo: { restos_a_pagar: true },
     descricao: 'Empenhos inscritos em restos a pagar (marcados na NE).',
@@ -128,7 +132,7 @@ export const MODULOS: Modulo[] = [
 
   // =================== AQUISIÇÃO ===================
   {
-    chave: 'requisicoes', titulo: 'Requisições', singular: 'Requisição', grupo: 'Aquisição',
+    chave: 'requisicoes', icone: ClipboardList, titulo: 'Requisições', singular: 'Requisição', grupo: 'Aquisição', sigla: 'REQ',
     tabela: 'requisicao', visao: 'v_requisicao',
     descricao: 'Da requisição até o empenho: assinaturas do Fisc Adm e do OD, SALC e correções.',
     colunas: [
@@ -169,7 +173,7 @@ export const MODULOS: Modulo[] = [
 
   // =================== RECEBIMENTO ===================
   {
-    chave: 'entregas', titulo: 'Entregas (NF)', singular: 'Entrega', grupo: 'Recebimento',
+    chave: 'entregas', icone: Truck, titulo: 'Entregas', singular: 'Entrega', grupo: 'Recebimento', sigla: 'NF',
     tabela: 'entrega', visao: 'v_entrega',
     descricao: 'Cada NF recebida: conferência, Siscofis, espelho ao Fisc Adm, TREM, assinatura do OD e Tesouraria.',
     colunas: [
@@ -210,7 +214,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    chave: 'trem', titulo: 'TREM', singular: 'TREM', grupo: 'Recebimento',
+    chave: 'trem', icone: ClipboardCheck, titulo: 'TREMs', singular: 'TREM', grupo: 'Recebimento', sigla: 'TREM',
     tabela: 'trem', visao: 'v_trem',
     descricao: 'Termos de Recebimento e Exame de Material: comissão (1 oficial e 2 sargentos), prazo e rodízio.',
     colunas: [
@@ -238,7 +242,7 @@ export const MODULOS: Modulo[] = [
     filtrosRapidos: [{ rotulo: 'Abertos', aplicar: {}, situacoes: ['no_prazo', 'atencao', 'atrasado', 'sem_prazo'] }],
   },
   {
-    chave: 'guias', titulo: 'Cadeia de suprimento', singular: 'Guia de fornecimento', grupo: 'Recebimento',
+    chave: 'guias', icone: PackageOpen, titulo: 'Guias de fornecimento', singular: 'Guia de fornecimento', grupo: 'Recebimento', sigla: 'GF',
     tabela: 'guia_fornecimento', visao: 'v_guia', etapas: 'guia_fornecimento',
     descricao: 'Material entregue pelo órgão provedor, com guia de fornecimento.',
     colunas: [
@@ -259,7 +263,7 @@ export const MODULOS: Modulo[] = [
 
   // =================== MATERIAL ===================
   {
-    chave: 'carga', titulo: 'Carga (permanente)', singular: 'Bem permanente', grupo: 'Material',
+    chave: 'carga', icone: Boxes, titulo: 'Bens permanentes', singular: 'Bem permanente', grupo: 'Material', sigla: 'BEM',
     tabela: 'bem', visao: 'v_bem', etapas: 'bem',
     descricao: 'Bens permanentes do depósito até a carga transferida para a seção ou SU.',
     colunas: [
@@ -288,7 +292,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    chave: 'distribuicao', titulo: 'Distribuição (DIEx)', singular: 'Distribuição', grupo: 'Material',
+    chave: 'distribuicao', icone: ArrowRightLeft, titulo: 'Distribuições', singular: 'Distribuição', grupo: 'Material', sigla: 'DIEx',
     tabela: 'movimentacao', visao: 'v_movimentacao', etapas: 'movimentacao',
     descricao: 'Entrega de bens às seções e SU. Ao chegar em "carga transferida", o detentor do bem muda sozinho.',
     colunas: [
@@ -305,7 +309,7 @@ export const MODULOS: Modulo[] = [
     buscaEm: ['codigo', 'bem', 'bem_descricao', 'diex', 'destino'],
   },
   {
-    chave: 'pedidos', titulo: 'Pedidos (consumo)', singular: 'Pedido', grupo: 'Material',
+    chave: 'pedidos', icone: ShoppingCart, titulo: 'Pedidos', singular: 'Pedido', grupo: 'Material', sigla: 'PED',
     tabela: 'pedido', visao: 'v_pedido',
     descricao: 'Pedidos de material de consumo das seções e SU, lançados pelo almox.',
     colunas: [
@@ -320,7 +324,7 @@ export const MODULOS: Modulo[] = [
     buscaEm: ['codigo', 'secao', 'solicitante'],
   },
   {
-    chave: 'estoque', titulo: 'Estoque (consumo)', singular: 'Item em estoque', grupo: 'Material',
+    chave: 'estoque', icone: Package, titulo: 'Estoque', singular: 'Item em estoque', grupo: 'Material',
     tabela: 'item_material', visao: 'v_estoque', somenteLeitura: true, semCodigo: true,
     descricao: 'Saldo de cada material de consumo, calculado pelas entradas e saídas.',
     colunas: [
@@ -332,7 +336,7 @@ export const MODULOS: Modulo[] = [
 
   // =================== PAGAMENTO ===================
   {
-    chave: 'liquidacao', titulo: 'Liquidação', singular: 'Liquidação', grupo: 'Pagamento',
+    chave: 'liquidacao', icone: Landmark, titulo: 'Liquidações', singular: 'Liquidação', grupo: 'Pagamento', sigla: 'LIQ',
     tabela: 'liquidacao', visao: 'v_liquidacao',
     descricao: 'Abertas sozinhas quando a entrega vai para a Tesouraria. Acompanhe até a Conformidade.',
     colunas: [
@@ -359,7 +363,7 @@ export const MODULOS: Modulo[] = [
 
   // =================== CONTRATOS ===================
   {
-    chave: 'contratos', titulo: 'Contratos', singular: 'Contrato', grupo: 'Contratos',
+    chave: 'contratos', icone: FileSignature, titulo: 'Contratos', singular: 'Contrato', grupo: 'Contratos', sigla: 'CTR',
     tabela: 'contrato', visao: 'v_contrato', codigoDigitado: true,
     descricao: 'Contratos com vigência, empenhos e faturas. Alerta a 60 dias do fim.',
     colunas: [
@@ -387,7 +391,7 @@ export const MODULOS: Modulo[] = [
     buscaEm: ['codigo', 'objeto', 'fornecedor', 'fiscal'],
   },
   {
-    chave: 'faturas', titulo: 'Faturas', singular: 'Fatura', grupo: 'Contratos',
+    chave: 'faturas', icone: Receipt, titulo: 'Faturas', singular: 'Fatura', grupo: 'Pagamento', sigla: 'FAT',
     tabela: 'fatura', visao: 'v_fatura',
     descricao: 'Faturas mensais (energia e outros contratos): ateste, NUP, Tesouraria e pagamento.',
     colunas: [
@@ -414,7 +418,7 @@ export const MODULOS: Modulo[] = [
 
   // =================== CADASTROS ===================
   {
-    chave: 'fornecedores', titulo: 'Fornecedores', singular: 'Fornecedor', grupo: 'Cadastros',
+    chave: 'fornecedores', icone: Building2, titulo: 'Fornecedores', singular: 'Fornecedor', grupo: 'Cadastros',
     tabela: 'fornecedor', visao: 'fornecedor', semCodigo: true,
     colunas: [{ campo: 'nome', titulo: 'Nome' }, { campo: 'cnpj', titulo: 'CNPJ' }, { campo: 'contato', titulo: 'Contato' }, { campo: 'telefone', titulo: 'Telefone' }, { campo: 'email', titulo: 'E-mail' }],
     campos: [
@@ -429,7 +433,7 @@ export const MODULOS: Modulo[] = [
     buscaEm: ['nome', 'cnpj', 'contato'], ordem: { campo: 'nome', asc: true },
   },
   {
-    chave: 'secoes', titulo: 'Seções e SU', singular: 'Seção/SU', grupo: 'Cadastros',
+    chave: 'secoes', icone: Users, titulo: 'Seções e SU', singular: 'Seção/SU', grupo: 'Cadastros',
     tabela: 'secao', visao: 'secao', semCodigo: true,
     colunas: [{ campo: 'sigla', titulo: 'Sigla' }, { campo: 'nome', titulo: 'Nome' }],
     campos: [{ campo: 'sigla', titulo: 'Sigla', tipo: 'texto', obrigatorio: true }, { campo: 'nome', titulo: 'Nome', tipo: 'texto' }, { campo: 'ativo', titulo: 'Ativa', tipo: 'sim_nao' }],
@@ -440,7 +444,7 @@ export const MODULOS: Modulo[] = [
     buscaEm: ['sigla', 'nome'], ordem: { campo: 'sigla', asc: true },
   },
   {
-    chave: 'militares', titulo: 'Militares (TREM)', singular: 'Militar', grupo: 'Cadastros',
+    chave: 'militares', icone: Shield, titulo: 'Militares', singular: 'Militar', grupo: 'Cadastros',
     tabela: 'militar', visao: 'v_rodizio_trem', semCodigo: true,
     descricao: 'Oficiais e sargentos do rodízio do TREM, com quantos TREMs cada um já fez.',
     colunas: [
@@ -461,7 +465,7 @@ export const MODULOS: Modulo[] = [
     filtrosRapidos: [{ rotulo: 'Oficiais', aplicar: { categoria: 'oficial' } }, { rotulo: 'Sargentos', aplicar: { categoria: 'sargento' } }, { rotulo: 'Indisponíveis', aplicar: { disponivel: false } }],
   },
   {
-    chave: 'itens', titulo: 'Catálogo de material', singular: 'Item de material', grupo: 'Cadastros',
+    chave: 'itens', icone: Tags, titulo: 'Itens de material', singular: 'Item de material', grupo: 'Cadastros',
     tabela: 'item_material', visao: 'item_material', semCodigo: true,
     colunas: [{ campo: 'nome', titulo: 'Material' }, { campo: 'unidade', titulo: 'Un.' }, { campo: 'tipo', titulo: 'Tipo' }, { campo: 'codigo_siscofis', titulo: 'Cód. Siscofis' }],
     campos: [
@@ -472,7 +476,7 @@ export const MODULOS: Modulo[] = [
     buscaEm: ['nome', 'codigo_siscofis'], ordem: { campo: 'nome', asc: true },
   },
   {
-    chave: 'unidades', titulo: 'Unidades consumidoras', singular: 'Unidade consumidora', grupo: 'Cadastros',
+    chave: 'unidades', icone: Zap, titulo: 'Unidades consumidoras', singular: 'Unidade consumidora', grupo: 'Contratos', sigla: 'UC',
     tabela: 'unidade_consumidora', visao: 'unidade_consumidora', semCodigo: true,
     colunas: [{ campo: 'descricao', titulo: 'Descrição' }, { campo: 'numero', titulo: 'Nº da UC' }],
     campos: [

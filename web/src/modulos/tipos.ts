@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react'
+
 // Molde padrão de todos os módulos: a lista, a ficha e o formulário
 // são montados a partir desta configuração. Para mudar um módulo, mude a config.
 
@@ -39,6 +41,8 @@ export type Modulo = {
   titulo: string
   singular: string
   grupo: string
+  icone: LucideIcon // ícone no menu lateral
+  sigla?: string // código do documento, mostrado à direita no menu (NE, NF, DIEx…)
   tabela: string // tabela base (gravação)
   visao: string // visão de leitura
   etapas?: string // módulo no catálogo de etapas (geralmente = tabela)
