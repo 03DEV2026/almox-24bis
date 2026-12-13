@@ -44,11 +44,11 @@ await db.exec(`
   update public.usuario set papel = 'admin' where id = '${ADMIN}';
 `)
 
-const como = async (uid, sql) => {
+const como = async (uid, sql, params) => {
   await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${uid}', false);`)
-  try { return await db.query(sql) } finally { await db.exec('reset role;') }
+  try { return await db.query(sql, params) } finally { await db.exec('reset role;') }
 }
-const um = async (uid, sql) => (await como(uid, sql)).rows[0]
+const um = async (uid, sql, params) => (await como(uid, sql, params)).rows[0]
 
 // 1. Usuário novo vira "consulta" e não consegue gravar
 const u = (await db.query(`select papel from public.usuario where id = '${LEITOR}'`)).rows[0]
@@ -160,5 +160,30 @@ assert.equal(imp2.r.fornecedores_renomeados, 1)
 const ne1081 = await um(ADMIN, `select fornecedor from public.v_empenho where codigo = '2026NE001081'`)
 assert.equal(ne1081.fornecedor, 'VALE COMERCIO DE MATERIAIS LTDA')
 console.log('ok razão social do SIAFI substitui o nome abreviado')
+
+// 9. Setor responsável lido do texto da NE; prazo de entrega e dias
+const casos = [
+  ['PRESTACAO DE SERVICOS MEDICO-HOSPITALARES, REQ Nº 34 - FUSEX/PMGU DE 05 FEV 26', 'PMGU'],
+  ['AQUISICAO DE MAT EXPED, CONFORME O NUP, REQ Nº 302 - ALMX DE 22 JUN 26', 'ALMOX'],
+  ['GENEROS ALIMENTICIOS PELA REQUISICAO Nº 116-APROV/FISC ADM/CMDO 24º BIS', 'APROV'],
+  ['ENERGIA ELETRICA, CONFORME REQUISICAO Nº 59/2025 - FISC CONTR /BTL', 'FISC CONTR'],
+  ['PUBLICIDADE LEGAL, CONFORME REQUISICAO Nº 337 - 1° CIA FUZ SL DE 14 JUL', '1ª CIA FUZ SL'],
+  ['MAT CONSUMO PARA O HT PELA REQ S/N NUP 64076', 'HT'],
+  ['MATERIAL PERMANENTE SEM PISTA NENHUMA', null],
+]
+for (const [t, esperado] of casos) {
+  const r = await um(ADMIN, `select app.setor_do_texto($1) s`, [t])
+  assert.equal(r.s, esperado, t)
+}
+await como(ADMIN, `insert into public.empenho (codigo, ug, valor, siafi_descricao, enviado_em, etapa)
+  values ('2026NE009001', '167105', 100, 'REQ Nº 515 - PMT DE 30 SET 26', current_date - 40, 'enviada')`)
+const ne9001 = await um(ADMIN, `select secao, entrega_prazo, entrega_dias from public.v_empenho where codigo = '2026NE009001'`)
+assert.equal(ne9001.secao, 'PMT')
+assert.equal(ne9001.entrega_dias, -10)
+// setor já informado não é sobrescrito
+await como(ADMIN, `update public.empenho set secao_id = (select id from public.secao where sigla = 'ALMOX' limit 1) where codigo = '2026NE009001'`)
+await como(ADMIN, `update public.empenho set observacao = 'REQ Nº 1 - NPOR' where codigo = '2026NE009001'`)
+assert.equal((await um(ADMIN, `select secao from public.v_empenho where codigo = '2026NE009001'`)).secao, 'ALMOX')
+console.log('ok setor responsável, prazo de entrega e dias')
 
 console.log('\nTodos os testes do banco passaram.')

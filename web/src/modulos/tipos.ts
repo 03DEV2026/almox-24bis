@@ -3,12 +3,15 @@ import type { LucideIcon } from 'lucide-react'
 // Molde padrão de todos os módulos: a lista, a ficha e o formulário
 // são montados a partir desta configuração. Para mudar um módulo, mude a config.
 
-export type TipoValor = 'texto' | 'moeda' | 'data' | 'numero' | 'etapa' | 'situacao' | 'sim_nao'
+export type TipoValor = 'texto' | 'moeda' | 'data' | 'numero' | 'dias' | 'etapa' | 'situacao' | 'sim_nao'
 
 export type Coluna = {
   campo: string
   titulo: string
   tipo?: TipoValor
+  filtro?: 'lista' | 'nenhum' // lista: o filtro do cabeçalho oferece os valores existentes
+  ordenarPor?: string // campo usado na ordenação (ex.: etapa_ordem para a coluna Etapa)
+  largura?: number // largura inicial em px
 }
 
 export type Campo = {
@@ -47,6 +50,7 @@ export type Modulo = {
   visao: string // visão de leitura
   etapas?: string // módulo no catálogo de etapas (geralmente = tabela)
   colunas: Coluna[]
+  colunasCompletas?: boolean // a lista usa só estas colunas (sem acrescentar código/etapa/situação/prazo)
   campos: Campo[]
   buscaEm: string[]
   ordem?: { campo: string; asc?: boolean }

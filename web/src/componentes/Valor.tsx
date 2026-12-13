@@ -18,6 +18,11 @@ export function Valor({ tipo, v }: { tipo?: TipoValor; v: unknown }) {
       return <span className="num">{moeda(v)}</span>
     case 'numero':
       return <span className="num">{numero(v)}</span>
+    case 'dias': {
+      if (v === null || v === undefined || v === '') return null
+      const n = Number(v)
+      return <span className={`num dias ${n < 0 ? 'atrasado' : n <= 3 ? 'perto' : ''}`} title={n < 0 ? `${-n} dia(s) de atraso` : `${n} dia(s) para o prazo`}>{numero(n)}</span>
+    }
     case 'data':
       return <>{data(v)}</>
     case 'situacao':

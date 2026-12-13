@@ -24,20 +24,23 @@ const obs: Campo = { campo: 'observacao', titulo: 'Observação', tipo: 'textare
 
 // ---- Empenhos (usado também em Restos a pagar) ----
 const colunasEmpenho: Coluna[] = [
-  { campo: 'ug', titulo: 'UG' },
-  { campo: 'fornecedor', titulo: 'Fornecedor' },
-  { campo: 'descricao', titulo: 'Material/serviço' },
-  { campo: 'secao', titulo: 'Para' },
-  { campo: 'valor', titulo: 'Valor', tipo: 'moeda' },
-  { campo: 'saldo_sem_nf', titulo: 'Saldo sem NF', tipo: 'moeda' },
-  { campo: 'emitido_em', titulo: 'Emissão', tipo: 'data' },
-  { campo: 'dias_desde_emissao', titulo: 'Dias', tipo: 'numero' },
+  { campo: 'emitido_em', titulo: 'Data de Emissão', tipo: 'data', largura: 96 },
+  { campo: 'ug', titulo: 'UG', filtro: 'lista', largura: 72 },
+  { campo: 'codigo', titulo: 'Nº do Empenho', largura: 120 },
+  { campo: 'nd', titulo: 'ND', filtro: 'lista', largura: 72 },
+  { campo: 'fornecedor', titulo: 'Fornecedor', largura: 260 },
+  { campo: 'secao', titulo: 'Setor Responsável', filtro: 'lista', largura: 104 },
+  { campo: 'enquadramento', titulo: 'Enquadramento', filtro: 'lista', largura: 128 },
+  { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa', ordenarPor: 'etapa_ordem', largura: 124 },
+  { campo: 'situacao', titulo: 'Situação', tipo: 'situacao', largura: 96 },
+  { campo: 'entrega_prazo', titulo: 'Prazo de Entrega', tipo: 'data', largura: 96 },
+  { campo: 'entrega_dias', titulo: 'Dias', tipo: 'dias', largura: 64 },
 ]
 const camposEmpenho: Campo[] = [
   { campo: 'codigo', titulo: 'Número da NE', tipo: 'texto', obrigatorio: true, ajuda: 'Como no SIAFI: 2026NE001104' },
   { campo: 'fornecedor_id', titulo: 'Fornecedor', tipo: 'ref', ref: REF.fornecedor },
   { campo: 'descricao', titulo: 'Material/serviço', tipo: 'texto' },
-  { campo: 'secao_id', titulo: 'Para (seção/SU)', tipo: 'ref', ref: REF.secao },
+  { campo: 'secao_id', titulo: 'Setor responsável', tipo: 'ref', ref: REF.secao, ajuda: 'Em branco: o sistema lê o setor da requisição escrita na NE' },
   { campo: 'valor', titulo: 'Valor da NE', tipo: 'moeda', obrigatorio: true },
   { campo: 'nd', titulo: 'ND', tipo: 'texto' },
   { campo: 'pi', titulo: 'PI', tipo: 'texto' },
@@ -102,8 +105,8 @@ export const MODULOS: Modulo[] = [
     chave: 'empenhos', icone: FileText, titulo: 'Empenhos', singular: 'Empenho', grupo: 'Orçamento', sigla: 'NE',
     tabela: 'empenho', visao: 'v_empenho', codigoDigitado: true,
     descricao: 'A etapa do empenho é calculada pelas NFs, liquidações e SIAFI; emitida, enviada e anulada são manuais.',
-    colunas: colunasEmpenho, campos: camposEmpenho, vinculos: vinculosEmpenho,
-    buscaEm: ['codigo', 'ug', 'fornecedor', 'descricao', 'pi', 'nup', 'nc', 'siafi_descricao'],
+    colunas: colunasEmpenho, colunasCompletas: true, campos: camposEmpenho, vinculos: vinculosEmpenho,
+    buscaEm: ['codigo', 'ug', 'fornecedor', 'secao', 'nd', 'enquadramento', 'descricao', 'pi', 'nup', 'nc', 'siafi_descricao'],
     ordem: { campo: 'emitido_em', asc: false },
     filtrosRapidos: [
       { rotulo: 'Controle do almox', aplicar: { controle_almox: true } },
@@ -142,7 +145,7 @@ export const MODULOS: Modulo[] = [
     tabela: 'empenho', visao: 'v_empenho', etapas: 'empenho', codigoDigitado: true,
     filtroFixo: { restos_a_pagar: true },
     descricao: 'Empenhos inscritos em restos a pagar (marcados na NE).',
-    colunas: colunasEmpenho, campos: camposEmpenho, vinculos: vinculosEmpenho,
+    colunas: colunasEmpenho, colunasCompletas: true, campos: camposEmpenho, vinculos: vinculosEmpenho,
     buscaEm: ['codigo', 'fornecedor', 'descricao'],
   },
 
