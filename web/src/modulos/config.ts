@@ -88,7 +88,7 @@ const vinculosEmpenho: Modulo['vinculos'] = [
   },
   {
     titulo: 'Bens permanentes', modulo: 'carga', visao: 'v_bem', campoFk: 'empenho_id',
-    colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'descricao', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'destino', titulo: 'Destino' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
+    colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'bem_nome', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'trem', titulo: 'TREM' }, { campo: 'destino', titulo: 'Destino' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
   },
   {
     titulo: 'Plano EPC (reempenho)', modulo: 'epc', visao: 'v_epc', campoFk: 'empenho_origem_id', novo: { campoFk: 'empenho_origem_id' },
@@ -240,7 +240,7 @@ export const MODULOS: Modulo[] = [
       },
       {
         titulo: 'Bens permanentes', modulo: 'carga', visao: 'v_bem', campoFk: 'entrega_id', novo: { campoFk: 'entrega_id' },
-        colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'descricao', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
+        colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'bem_nome', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
       },
       {
         titulo: 'Liquidação', modulo: 'liquidacao', visao: 'v_liquidacao', campoFk: 'entrega_id',
@@ -279,7 +279,10 @@ export const MODULOS: Modulo[] = [
         ],
       }, obs,
     ],
-    vinculos: [itensDaNe('v_trem_item', 'trem_id')],
+    vinculos: [itensDaNe('v_trem_item', 'trem_id'), {
+      titulo: 'Bens permanentes', modulo: 'carga', visao: 'v_bem', campoFk: 'trem_id',
+      colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'bem_nome', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'destino', titulo: 'Destino' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
+    }],
     buscaEm: ['codigo', 'documento', 'ne', 'itens', 'presidente', 'membros'],
     ordem: { campo: 'numero', asc: false },
     filtrosRapidos: [{ rotulo: 'Abertos', aplicar: {}, situacoes: ['no_prazo', 'atencao', 'atrasado', 'sem_prazo'] }],
@@ -311,18 +314,20 @@ export const MODULOS: Modulo[] = [
     descricao: 'Bens permanentes do depósito até a carga transferida para a seção ou SU. '
       + 'Cada item permanente de NE recebida vira bem sozinho (aproveitando o que já estava cadastrado com a mesma NF).',
     colunas: [
-      { campo: 'descricao', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero', largura: 60 },
+      { campo: 'bem_nome', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero', largura: 60 },
       { campo: 'valor_total', titulo: 'Valor', tipo: 'moeda', largura: 110 },
       { campo: 'ne', titulo: 'NE', largura: 120 }, { campo: 'ug', titulo: 'UG', filtro: 'lista', largura: 72 },
       { campo: 'nf', titulo: 'NF', largura: 80 },
+      { campo: 'trem', titulo: 'TREM', largura: 120, dica: 'trem_etapa' },
       { campo: 'destino', titulo: 'Destino', filtro: 'lista', largura: 96 },
       { campo: 'detentor', titulo: 'Detentor', filtro: 'lista', largura: 96 },
+      { campo: 'trem_etapa', titulo: 'Etapa do TREM', soFicha: true },
       { campo: 'fornecedor', titulo: 'Fornecedor', soFicha: true },
-      { campo: 'item_descricao', titulo: 'Item da NE (SIAFI)', soFicha: true },
+      { campo: 'descricao', titulo: 'Nome na planilha / cadastro', soFicha: true },
       { campo: 'valor_unitario', titulo: 'Valor unitário', tipo: 'moeda', soFicha: true },
     ],
     campos: [
-      { campo: 'descricao', titulo: 'Bem', tipo: 'texto', obrigatorio: true },
+      { campo: 'descricao', titulo: 'Nome do bem (se não vier de item da NE)', tipo: 'texto', obrigatorio: true },
       { campo: 'quantidade', titulo: 'Quantidade', tipo: 'numero' },
       { campo: 'patrimonio', titulo: 'Nº de patrimônio (Siscofis)', tipo: 'texto' },
       { campo: 'entrega_id', titulo: 'Entrega (NF)', tipo: 'ref', ref: REF.entrega },
@@ -335,7 +340,7 @@ export const MODULOS: Modulo[] = [
       titulo: 'Distribuição (DIEx)', modulo: 'distribuicao', visao: 'v_movimentacao', campoFk: 'bem_id', novo: { campoFk: 'bem_id' },
       colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'destino', titulo: 'Destino' }, { campo: 'diex', titulo: 'DIEx' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
     }],
-    buscaEm: ['codigo', 'descricao', 'nf', 'ne', 'destino', 'patrimonio', 'item_descricao'],
+    buscaEm: ['codigo', 'bem_nome', 'descricao', 'nf', 'ne', 'trem', 'destino', 'patrimonio'],
     filtrosRapidos: [
       { rotulo: 'Sem NE vinculada', aplicar: { empenho_item_id: null } },
       { rotulo: 'Aguardando TREM', aplicar: { etapa: 'aguardando_trem' } },
@@ -492,7 +497,7 @@ export const MODULOS: Modulo[] = [
     campos: [{ campo: 'sigla', titulo: 'Sigla', tipo: 'texto', obrigatorio: true }, { campo: 'nome', titulo: 'Nome', tipo: 'texto' }, { campo: 'ativo', titulo: 'Ativa', tipo: 'sim_nao' }],
     vinculos: [{
       titulo: 'Bens sob carga', modulo: 'carga', visao: 'v_bem', campoFk: 'secao_detentora_id',
-      colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'descricao', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }],
+      colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'bem_nome', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }],
     }],
     buscaEm: ['sigla', 'nome'], ordem: { campo: 'sigla', asc: true },
   },

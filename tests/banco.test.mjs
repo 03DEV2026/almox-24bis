@@ -311,7 +311,7 @@ console.log('ok entregas e TREMs mostram os itens da NE')
 // 14. Bens permanentes a partir dos itens das NEs recebidas
 // NE paga (9205): bem gerado no depósito, carga do almox
 let bens = (await como(ADMIN, `select descricao, quantidade, etapa, detentor, ne from public.v_bem where ne = '2026NE009205'`)).rows
-assert.deepEqual(bens.map(b => [b.descricao, b.quantidade, b.etapa, b.detentor]), [['MESA ESCRITORIO', 1, 'deposito', 'ALMOX']])
+assert.deepEqual(bens.map(b => [b.descricao, b.quantidade, b.etapa, b.detentor]), [['MESA ESCRITORIO', 1, 'deposito', 'Depósito']])
 // NE 9201 enviada, sem entrega: nada ainda
 assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201'`)).n, 0)
 // bem lançado antes (planilha) com a mesma NF é aproveitado; o resto vira bem novo aguardando TREM
@@ -328,6 +328,14 @@ await como(ADMIN, `update public.empenho_item set quantidade = 3 where empenho_i
 await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009201'`)
 bens = (await como(ADMIN, `select descricao, quantidade, etapa from public.v_bem where ne = '2026NE009201' order by id`)).rows
 assert.deepEqual(bens.map(b => [b.descricao, b.quantidade, b.etapa]), [['Computador', 1, 'aguardando_trem'], ['MICROCOMPUTADOR', 2, 'aguardando_trem']])
+// bem ⇄ TREM: o TREM da entrega aparece no bem; nome = descrição do item da NE
+const tb = await um(ADMIN, `insert into public.trem (numero, entrega_id, nomeado_em)
+  select 555, en.id, current_date from public.entrega en join public.empenho e on e.id = en.empenho_id
+   where e.codigo = '2026NE009201' returning codigo`)
+const bt = await um(ADMIN, `select trem, bem_nome, item_descricao, detentor from public.v_bem where ne = '2026NE009201' order by id limit 1`)
+assert.equal(bt.trem, tb.codigo)
+assert.equal(bt.bem_nome, bt.item_descricao)
+assert.equal(bt.detentor, 'Depósito')
 // rodar de novo não duplica
 await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009201'`)
 assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201'`)).n, 2)
