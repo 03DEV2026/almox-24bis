@@ -439,12 +439,12 @@ export function Lista({ modulo, versao, onNovo }: { modulo: Modulo; versao: numb
           </thead>
           <tbody>
             {linhas.map(l => (
-              <tr key={l.id} className={l.cancelado ? 'cancelada' : ''} onClick={() => nav(`/${modulo.chave}/${l.id}${window.location.search}`)}>
+              <tr key={l.id} className={[l.cancelado ? 'cancelada' : '', l.situacao ? `sit-${l.situacao}` : ''].join(' ').trim()} onClick={() => nav(`/${modulo.chave}/${l.id}${window.location.search}`)}>
                 {colunas.map(c => {
                   const v = l[c.campo]
                   const texto = !c.tipo || c.tipo === 'texto'
                   return (
-                    <td key={c.campo} title={c.dica && l[c.dica] ? `Próximo passo: ${l[c.dica]}` : texto && v ? String(v) : undefined}>
+                    <td key={c.campo} className={`col-${c.campo}`} title={c.dica && l[c.dica] ? `Próximo passo: ${l[c.dica]}` : texto && v ? String(v) : undefined}>
                       <div className="celula"><Valor tipo={c.tipo} v={v} /></div>
                     </td>
                   )
@@ -458,7 +458,12 @@ export function Lista({ modulo, versao, onNovo }: { modulo: Modulo; versao: numb
         </table>
       </div>
       <div className="lista-rodape discreto">
-        {carregando ? 'Carregando…' : `${linhas.length} de ${total}`}
+        <span>{carregando ? 'Carregando…' : `${linhas.length} de ${total}`}</span>
+        {modEtapa && (
+          <span className="legenda" aria-label="Legenda das cores das linhas">
+            <i className="atrasado" /> Atrasado <i className="atencao" /> Atenção <i className="no_prazo" /> No prazo <i className="concluido" /> Concluído
+          </span>
+        )}
         {linhas.length < total && <button className="botao" onClick={() => setPagina(p => p + 1)}>Mostrar mais</button>}
       </div>
     </section>

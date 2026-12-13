@@ -30,11 +30,11 @@ const colunasEmpenho: Coluna[] = [
   { campo: 'nd', titulo: 'ND', filtro: 'lista', largura: 72 },
   { campo: 'fornecedor', titulo: 'Fornecedor', largura: 260 },
   { campo: 'secao', titulo: 'Setor Responsável', filtro: 'lista', largura: 104 },
-  { campo: 'enquadramento', titulo: 'Enquadramento', filtro: 'lista', largura: 128 },
+  { campo: 'enquadramento', titulo: 'Enquadramento', filtro: 'lista', largura: 120 },
   { campo: 'etapa_detalhe', titulo: 'Etapa', tipo: 'etapa', ordenarPor: 'etapa_ordem', largura: 136, dica: 'aguardando' },
   { campo: 'situacao', titulo: 'Situação', tipo: 'situacao', largura: 96 },
   { campo: 'entrega_prazo', titulo: 'Prazo de Entrega', tipo: 'data', largura: 96 },
-  { campo: 'dias', titulo: 'Dias', tipo: 'dias', largura: 64, dica: 'aguardando' },
+  { campo: 'dias', titulo: 'Dias', tipo: 'dias', largura: 70, dica: 'aguardando' },
 ]
 const camposEmpenho: Campo[] = [
   { campo: 'codigo', titulo: 'Número da NE', tipo: 'texto', obrigatorio: true, ajuda: 'Como no SIAFI: 2026NE001104' },
