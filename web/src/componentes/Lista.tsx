@@ -446,7 +446,9 @@ export function Lista({ modulo, versao, onNovo }: { modulo: Modulo; versao: numb
                   const texto = !c.tipo || c.tipo === 'texto'
                   return (
                     <td key={c.campo} className={`col-${c.campo}`} data-v={typeof v === 'string' ? v : undefined} title={c.dica && l[c.dica] ? `Próximo passo: ${l[c.dica]}` : texto && v ? String(v) : undefined}>
-                      <div className="celula"><Valor tipo={c.tipo} v={v} /></div>
+                      <div className="celula">{c.corPor && l[c.corPor] && v
+                        ? <span className={`pilula cor-${l[c.corPor]}`}>{String(v)}</span>
+                        : <Valor tipo={c.tipo} v={v} />}</div>
                     </td>
                   )
                 })}

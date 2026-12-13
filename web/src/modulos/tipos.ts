@@ -14,6 +14,7 @@ export type Coluna = {
   largura?: number // largura inicial em px
   dica?: string // campo cujo valor aparece ao passar o mouse na célula (ex.: próximo passo)
   soFicha?: boolean // só aparece na ficha, não na lista
+  corPor?: string // campo que define a cor da célula (falta · exame · ok)
   editavel?: boolean // editável direto na lista de vínculo (ver Vinculo.tabelaEdicao)
 }
 

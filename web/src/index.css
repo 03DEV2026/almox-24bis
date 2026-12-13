@@ -406,8 +406,12 @@ input, select, textarea { border-radius: 8px; }
 td.col-entrega_status, td.col-recebimento, td.col-financeiro { font-size: 12.5px; }
 td.col-entrega_status[data-v="Parcial"] { color: #a86b00; font-weight: 600; }
 td.col-entrega_status[data-v="Não enviada"] { color: #b4463d; }
-td.col-recebimento[data-v^="Falta"] { color: #a86b00; font-weight: 600; }
-td.col-recebimento[data-v$="em exame"] { color: #2f6aa8; font-weight: 600; }
-td.col-recebimento[data-v="TREM concluído"], td.col-recebimento[data-v="No Siscofis"] { color: #3c8a4f; }
 td.col-financeiro[data-v="Paga"] { color: #3c8a4f; }
 td.col-financeiro[data-v$="⚠"] { color: #b4463d; font-weight: 600; }
+
+/* recebimento: a cor diz o andamento */
+.pilula { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pilula.cor-falta { background: #fbe3e1; color: #a3332b; }
+.pilula.cor-exame { background: #fff1bf; color: #7a5900; }
+.pilula.cor-ok { background: #ddf1e2; color: #2f7a43; }
+td.col-financeiro[data-v="A liquidar"] { color: #5b6673; }

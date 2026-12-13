@@ -31,7 +31,7 @@ const colunasEmpenho: Coluna[] = [
   { campo: 'fornecedor', titulo: 'Fornecedor', largura: 240 },
   { campo: 'secao', titulo: 'Setor Responsável', filtro: 'lista', largura: 104 },
   { campo: 'entrega_status', titulo: 'Entrega', filtro: 'lista', ordenarPor: 'etapa_ordem', largura: 100, dica: 'aguardando' },
-  { campo: 'recebimento', titulo: 'Recebimento', filtro: 'lista', largura: 150, dica: 'aguardando' },
+  { campo: 'recebimento', titulo: 'Recebimento', filtro: 'lista', largura: 140, dica: 'aguardando', corPor: 'recebimento_cor' },
   { campo: 'financeiro', titulo: 'Financeiro', filtro: 'lista', largura: 104, dica: 'aguardando' },
   { campo: 'enquadramento', titulo: 'Enquadramento', soFicha: true },
   { campo: 'etapa_nome', titulo: 'Etapa (interna)', soFicha: true },
