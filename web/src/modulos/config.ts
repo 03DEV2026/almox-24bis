@@ -35,6 +35,7 @@ const colunasEmpenho: Coluna[] = [
   { campo: 'financeiro', titulo: 'Financeiro', filtro: 'lista', largura: 104, dica: 'aguardando' },
   { campo: 'enquadramento', titulo: 'Enquadramento', soFicha: true },
   { campo: 'etapa_nome', titulo: 'Etapa (interna)', soFicha: true },
+  { campo: 'contrato', titulo: 'Contrato', soFicha: true },
   { campo: 'situacao', titulo: 'Situação', tipo: 'situacao', largura: 96 },
   { campo: 'entrega_prazo', titulo: 'Prazo de Entrega', tipo: 'data', largura: 96 },
   { campo: 'dias', titulo: 'Dias', tipo: 'dias', largura: 70, dica: 'aguardando' },
@@ -90,6 +91,11 @@ const vinculosEmpenho: Modulo['vinculos'] = [
   {
     titulo: 'Entregas (NFs)', modulo: 'entregas', visao: 'v_entrega', campoFk: 'empenho_id', novo: { campoFk: 'empenho_id' },
     colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'nf', titulo: 'NF' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }, { campo: 'situacao', titulo: 'Situação', tipo: 'situacao' }],
+  },
+  {
+    titulo: 'Faturas (contrato)', modulo: 'faturas', visao: 'v_fatura', campoFk: 'empenho_id', ordem: { campo: 'competencia' },
+    colunas: [{ campo: 'unidade_consumidora', titulo: 'UC' }, { campo: 'competencia', titulo: 'Mês', tipo: 'mes' },
+      { campo: 'numero', titulo: 'Nº' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
   },
   {
     titulo: 'Bens permanentes', modulo: 'carga', visao: 'v_bem', campoFk: 'empenho_id',
@@ -463,9 +469,9 @@ export const MODULOS: Modulo[] = [
     tabela: 'fatura', visao: 'v_fatura',
     descricao: 'Faturas mensais (energia e outros contratos): ateste, NUP, Tesouraria e pagamento.',
     colunas: [
-      { campo: 'contrato', titulo: 'Contrato' }, { campo: 'unidade_consumidora', titulo: 'UC' }, { campo: 'numero', titulo: 'Nº' },
+      { campo: 'contrato', titulo: 'Contrato', filtro: 'lista' }, { campo: 'unidade_consumidora', titulo: 'UC', filtro: 'lista' }, { campo: 'numero', titulo: 'Nº' },
       { campo: 'competencia', titulo: 'Competência', tipo: 'mes' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' },
-      { campo: 'vencimento', titulo: 'Vencimento', tipo: 'data' }, { campo: 'ne', titulo: 'NE' },
+      { campo: 'vencimento', titulo: 'Vencimento', tipo: 'data' }, { campo: 'ne', titulo: 'NE', filtro: 'lista' },
     ],
     campos: [
       { campo: 'contrato_id', titulo: 'Contrato', tipo: 'ref', ref: REF.contrato },

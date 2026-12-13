@@ -384,6 +384,15 @@ await como(ADMIN, `insert into public.contrato (codigo, objeto) values ('CTR-TES
 await como(ADMIN, `update public.empenho set contrato_id = (select id from public.contrato where codigo = 'CTR-TESTE') where codigo = '2026NE009212'`)
 assert.equal((await um(ADMIN, `select acompanhar from public.v_empenho where codigo = '2026NE009212'`)).acompanhar, false)
 assert.equal((await um(ADMIN, `select nes from public.v_contrato where codigo = 'CTR-TESTE'`)).nes, 1)
+// fatura nova do contrato liga sozinha à NE com saldo
+await como(ADMIN, `insert into public.empenho (codigo, ug, nd, valor, emitido_em, fornecedor_id, contrato_id, siafi_a_liquidar)
+  select '2026NE009220', ug, '339039', 1000, current_date, fornecedor_id, (select id from public.contrato where codigo = 'CTR-TESTE'), 1000
+    from public.empenho where codigo = '2026NE009201'`)
+await como(ADMIN, `insert into public.fatura (contrato_id, valor) select id, 400 from public.contrato where codigo = 'CTR-TESTE'`)
+await como(ADMIN, `insert into public.fatura (contrato_id, valor) select id, 700 from public.contrato where codigo = 'CTR-TESTE'`)
+const fts = (await como(ADMIN, `select valor::int v, ne from public.v_fatura where contrato = 'CTR-TESTE' order by valor`)).rows
+assert.deepEqual(fts.map(f => [f.v, f.ne]), [[400, '2026NE009220'], [700, null]])
+assert.equal((await um(ADMIN, `select contrato from public.v_empenho where codigo = '2026NE009220'`)).contrato, 'CTR-TESTE')
 // rodar de novo não duplica
 await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009201'`)
 assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201' and not cancelado`)).n, 2)

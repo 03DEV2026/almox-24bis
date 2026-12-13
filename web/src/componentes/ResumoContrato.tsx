@@ -8,6 +8,7 @@ import { data, mes, moeda, moedaCurta } from '../lib/formato'
 
 const corFatura = (f: Linha) => {
   if (f.etapa === 'paga') return 'ok'
+  if (f.etapa === 'a_cargo_ht') return 'outro'
   if (f.vencimento && String(f.vencimento) < new Date().toISOString().slice(0, 10)) return 'falta'
   return 'exame'
 }
@@ -40,7 +41,7 @@ export function FaturasContrato({ contrato, versao, onNovaFatura }: {
         <div className="bloco-topo">
           <h3>Faturas por mês <span className="discreto">({faturas.length})</span></h3>
           <div className="legenda-faturas">
-            <span className="pilula cor-ok">Paga</span><span className="pilula cor-exame">Em andamento</span><span className="pilula cor-falta">Vencida</span>
+            <span className="pilula cor-ok">Paga</span><span className="pilula cor-exame">Em andamento</span><span className="pilula cor-falta">Vencida</span><span className="pilula cor-outro">A cargo do HT</span>
             {onNovaFatura && <button className="botao pequeno" onClick={onNovaFatura}>+ Nova fatura</button>}
           </div>
         </div>
@@ -61,7 +62,7 @@ export function FaturasContrato({ contrato, versao, onNovaFatura }: {
                         <td key={uc}>
                           {fs.map(f => (
                             <button key={f.id} className={`fatura cor-${corFatura(f)}`} onClick={() => nav(`/faturas/${f.id}`)}
-                              title={`${f.codigo} · Nº ${f.numero ?? '—'} · ${moeda(f.valor)} · vence ${data(f.vencimento) || '—'} · ${f.etapa_nome}${f.ne ? ' · ' + f.ne : ''}`}>
+                              title={`${f.codigo} · Nº ${f.numero ?? '—'} · ${moeda(f.valor)} · vence ${data(f.vencimento) || '—'} · ${f.etapa_nome} · NE ${f.ne ?? 'não informada'}`}>
                               {moedaCurta(f.valor)}
                             </button>
                           ))}
