@@ -42,7 +42,7 @@ function chaveUrl(c: Coluna) {
 function larguraPadrao(c: Coluna) {
   if (c.largura) return c.largura
   switch (c.tipo) {
-    case 'data': return 100
+    case 'data': case 'mes': return 100
     case 'moeda': return 120
     case 'numero': case 'dias': return 72
     case 'etapa': return 128
@@ -88,7 +88,7 @@ function consulta(m: Modulo, cols: Coluna[], f: Filtros, contar: boolean) {
     const campo = campoFiltro(c)
     const v = f.colunas[campo]
     if (!v) continue
-    if (c.tipo === 'data') {
+    if (c.tipo === 'data' || c.tipo === 'mes') {
       // mês (AAAA-MM): do dia 1 até o dia 1 do mês seguinte
       const [a, mm] = v.split('-').map(Number)
       if (!a || !mm) continue
@@ -360,7 +360,7 @@ export function Lista({ modulo, versao, onNovo }: { modulo: Modulo; versao: numb
         </select>
       )
     }
-    if (c.tipo === 'data') {
+    if (c.tipo === 'data' || c.tipo === 'mes') {
       return <input type="month" className={ativo} aria-label={titulo} title="Filtrar pelo mês" value={v} onChange={e => setParam({ [k]: e.target.value })} />
     }
     const numerico = c.tipo === 'moeda' || c.tipo === 'numero' || c.tipo === 'dias'

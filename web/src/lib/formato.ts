@@ -46,3 +46,16 @@ export function baixar(nome: string, conteudo: string, tipo = 'text/csv;charset=
   a.click()
   URL.revokeObjectURL(url)
 }
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+/** "2026-03-01" → "mar/2026" */
+export function mes(v: unknown): string {
+  const m = /^(\d{4})-(\d{2})/.exec(String(v ?? ''))
+  return m ? `${MESES[Number(m[2]) - 1]}/${m[1]}` : ''
+}
+/** valor curto para células apertadas: 23.391 */
+export function moedaCurta(v: unknown): string {
+  const n = Number(v)
+  if (v === null || v === undefined || Number.isNaN(n)) return ''
+  return n.toLocaleString('pt-BR', { maximumFractionDigits: n < 100 ? 2 : 0, minimumFractionDigits: n < 100 ? 2 : 0 })
+}

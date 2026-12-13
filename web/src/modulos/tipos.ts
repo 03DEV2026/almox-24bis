@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 // Molde padrão de todos os módulos: a lista, a ficha e o formulário
 // são montados a partir desta configuração. Para mudar um módulo, mude a config.
 
-export type TipoValor = 'texto' | 'moeda' | 'data' | 'numero' | 'dias' | 'etapa' | 'situacao' | 'sim_nao'
+export type TipoValor = 'texto' | 'moeda' | 'data' | 'mes' | 'numero' | 'dias' | 'etapa' | 'situacao' | 'sim_nao'
 
 export type Coluna = {
   campo: string
@@ -14,6 +14,7 @@ export type Coluna = {
   largura?: number // largura inicial em px
   dica?: string // campo cujo valor aparece ao passar o mouse na célula (ex.: próximo passo)
   soFicha?: boolean // só aparece na ficha, não na lista
+  soLista?: boolean // só aparece na lista (a ficha mostra de outro jeito)
   corPor?: string // campo que define a cor da célula (falta · exame · ok)
   editavel?: boolean // editável direto na lista de vínculo (ver Vinculo.tabelaEdicao)
 }

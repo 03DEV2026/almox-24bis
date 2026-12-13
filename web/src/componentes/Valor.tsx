@@ -1,5 +1,5 @@
 import type { TipoValor } from '../modulos/tipos'
-import { data, moeda, numero, SITUACOES } from '../lib/formato'
+import { data, mes, moeda, numero, SITUACOES } from '../lib/formato'
 
 export function Situacao({ valor }: { valor?: string | null }) {
   if (!valor) return null
@@ -25,6 +25,8 @@ export function Valor({ tipo, v }: { tipo?: TipoValor; v: unknown }) {
     }
     case 'data':
       return <>{data(v)}</>
+    case 'mes':
+      return <>{mes(v)}</>
     case 'situacao':
       return <Situacao valor={v as string} />
     case 'etapa':

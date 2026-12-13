@@ -9,6 +9,7 @@ import { Janela } from './Janela'
 import { EtapaSelo, Situacao, Valor } from './Valor'
 import { Formulario } from './Formulario'
 import { MembrosTrem } from './MembrosTrem'
+import { FaturasContrato, KpisContrato } from './ResumoContrato'
 
 // Linha do tempo das etapas: as da sequência normal, com a atual destacada
 function LinhaDoTempo({ etapas, atual }: { etapas: Etapa[]; atual: string }) {
@@ -309,8 +310,9 @@ export function Ficha({ modulo, id, onFechar, onAlterado }: { modulo: Modulo; id
             {modEtapa && linha.etapa && <LinhaDoTempo etapas={lista} atual={linha.etapa} />}
             {linha.cancelado && <p className="erro">Cancelado: {linha.motivo_cancelamento}</p>}
 
+            {modulo.tabela === 'contrato' && <KpisContrato contrato={linha} />}
             <div className="dados">
-              {modulo.colunas.map(c => (
+              {modulo.colunas.filter(c => !c.soLista).map(c => (
                 <div key={c.campo}><span className="rotulo">{c.titulo}</span><Valor tipo={c.tipo} v={linha[c.campo]} /></div>
               ))}
               {linha.aguardando && <div className="largo"><span className="rotulo">Próximo passo</span><strong>{String(linha.aguardando)}</strong>{linha.prazo_atual ? <> até <Valor tipo="data" v={linha.prazo_atual} /></> : null}</div>}
@@ -325,6 +327,8 @@ export function Ficha({ modulo, id, onFechar, onAlterado }: { modulo: Modulo; id
                 ))}
             </div>
 
+            {modulo.tabela === 'contrato' && <FaturasContrato contrato={linha} versao={versao}
+              onNovaFatura={podeEscrever && moduloPorChave('faturas') ? () => setNovoVinculo({ modulo: moduloPorChave('faturas')!, inicial: { contrato_id: id } }) : undefined} />}
             {modulo.tabela === 'trem' && <MembrosTrem tremId={id} podeEscrever={podeEscrever} onAlterado={atualizar} />}
 
             {modulo.vinculos?.map(v => {

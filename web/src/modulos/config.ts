@@ -430,13 +430,16 @@ export const MODULOS: Modulo[] = [
     tabela: 'contrato', visao: 'v_contrato', codigoDigitado: true,
     descricao: 'Contratos (energia CEMIG/Equatorial e outros): NEs, saldo a liquidar, faturas mensais e vigência. '
       + 'NE ligada a contrato é acompanhada aqui, fora da lista de empenhos.',
+    colunasCompletas: true,
     colunas: [
-      { campo: 'objeto', titulo: 'Objeto' }, { campo: 'fornecedor', titulo: 'Fornecedor' },
-      { campo: 'nes', titulo: 'NEs', tipo: 'numero', largura: 60 },
-      { campo: 'empenhado', titulo: 'Empenhado', tipo: 'moeda' }, { campo: 'pago', titulo: 'Pago', tipo: 'moeda' },
-      { campo: 'a_liquidar', titulo: 'A liquidar', tipo: 'moeda' },
-      { campo: 'faturado', titulo: 'Faturado', tipo: 'moeda' }, { campo: 'faturas_abertas', titulo: 'Faturas em aberto', tipo: 'numero', largura: 80 },
-      { campo: 'vigencia_fim', titulo: 'Fim da vigência', tipo: 'data' },
+      { campo: 'codigo', titulo: 'Contrato', largura: 130, soLista: true },
+      { campo: 'fornecedor', titulo: 'Fornecedor', largura: 220 }, { campo: 'objeto', titulo: 'Objeto' },
+      { campo: 'nes', titulo: 'NEs', tipo: 'numero', largura: 56, soLista: true },
+      { campo: 'empenhado', titulo: 'Empenhado', tipo: 'moeda', largura: 120, soLista: true },
+      { campo: 'pago', titulo: 'Pago', tipo: 'moeda', largura: 120, soLista: true },
+      { campo: 'a_liquidar', titulo: 'A liquidar', tipo: 'moeda', largura: 120, soLista: true },
+      { campo: 'faturas_abertas', titulo: 'Faturas em aberto', tipo: 'numero', largura: 90, soLista: true },
+      { campo: 'vigencia_fim', titulo: 'Fim da vigência', tipo: 'data', largura: 100 },
     ],
     campos: [
       { campo: 'codigo', titulo: 'Número do contrato', tipo: 'texto', obrigatorio: true, ajuda: 'Ex.: CTR67/2026' },
@@ -446,10 +449,6 @@ export const MODULOS: Modulo[] = [
       { campo: 'valor_total', titulo: 'Valor total', tipo: 'moeda' }, { campo: 'fiscal', titulo: 'Fiscal', tipo: 'texto' }, obs,
     ],
     vinculos: [
-      {
-        titulo: 'Faturas', modulo: 'faturas', visao: 'v_fatura', campoFk: 'contrato_id', novo: { campoFk: 'contrato_id' },
-        colunas: [{ campo: 'unidade_consumidora', titulo: 'UC' }, { campo: 'competencia', titulo: 'Competência', tipo: 'data' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
-      },
       {
         titulo: 'Empenhos', modulo: 'empenhos', visao: 'v_empenho', campoFk: 'contrato_id', ordem: { campo: 'codigo' },
         colunas: [{ campo: 'codigo', titulo: 'NE' }, { campo: 'nd', titulo: 'ND' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' },
@@ -465,7 +464,7 @@ export const MODULOS: Modulo[] = [
     descricao: 'Faturas mensais (energia e outros contratos): ateste, NUP, Tesouraria e pagamento.',
     colunas: [
       { campo: 'contrato', titulo: 'Contrato' }, { campo: 'unidade_consumidora', titulo: 'UC' }, { campo: 'numero', titulo: 'Nº' },
-      { campo: 'competencia', titulo: 'Competência', tipo: 'data' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' },
+      { campo: 'competencia', titulo: 'Competência', tipo: 'mes' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' },
       { campo: 'vencimento', titulo: 'Vencimento', tipo: 'data' }, { campo: 'ne', titulo: 'NE' },
     ],
     campos: [

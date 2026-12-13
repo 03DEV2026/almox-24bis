@@ -415,3 +415,31 @@ td.col-financeiro[data-v$="⚠"] { color: #b4463d; font-weight: 600; }
 .pilula.cor-exame { background: #fff1bf; color: #7a5900; }
 .pilula.cor-ok { background: #ddf1e2; color: #2f7a43; }
 td.col-financeiro[data-v="A liquidar"] { color: #5b6673; }
+
+/* ficha do contrato */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 4px 0 18px; }
+.kpi { background: #fff; border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.kpi span { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b7682; font-weight: 600; }
+.kpi strong { font-size: 19px; font-variant-numeric: tabular-nums; color: #1f2a33; }
+.kpi small { font-size: 12px; color: #6b7682; }
+.kpi.ok strong { color: #2f7a43; }
+.kpi.destaque { background: #fff8e1; border-color: #f0d98a; }
+.kpi.destaque strong { color: #7a5900; }
+.kpi .barra { height: 6px; background: #e8edf1; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+.kpi .barra i { display: block; height: 100%; background: #3c8a4f; border-radius: 99px; }
+.legenda-faturas { display: flex; gap: 6px; align-items: center; }
+.quadro-rolagem { overflow-x: auto; }
+.quadro-faturas { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+.quadro-faturas th, .quadro-faturas td { padding: 5px 8px; text-align: center; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+.quadro-faturas thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: #6b7682; background: var(--cabecalho); position: sticky; top: 0; }
+.quadro-faturas tbody th { text-align: left; font-weight: 600; color: #3a4651; width: 90px; }
+.quadro-faturas td.vazia { color: #c4cad0; }
+.quadro-faturas tfoot th, .quadro-faturas tfoot td { font-weight: 700; background: var(--cabecalho); font-variant-numeric: tabular-nums; }
+.quadro-faturas tfoot tr.geral td { text-align: right; }
+.fatura { display: inline-block; border: 0; border-radius: 6px; padding: 2px 8px; margin: 1px 2px; font: inherit; font-weight: 600;
+  font-variant-numeric: tabular-nums; cursor: pointer; }
+.fatura.cor-ok { background: #ddf1e2; color: #2f7a43; }
+.fatura.cor-exame { background: #fff1bf; color: #7a5900; }
+.fatura.cor-falta { background: #fbe3e1; color: #a3332b; }
+.fatura:hover { filter: brightness(.95); outline: 1px solid currentColor; }
+@media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
