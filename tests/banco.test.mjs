@@ -336,6 +336,17 @@ const bt = await um(ADMIN, `select trem, bem_nome, item_descricao, detentor from
 assert.equal(bt.trem, tb.codigo)
 assert.equal(bt.bem_nome, bt.item_descricao)
 assert.equal(bt.detentor, 'Depósito')
+// previsto ligado ao item: quando a entrega chega, avança em vez de duplicar
+await como(ADMIN, `insert into public.empenho (codigo, ug, nd, valor, emitido_em, fornecedor_id)
+  select '2026NE009210', ug, '449052', 300, current_date, fornecedor_id from public.empenho where codigo = '2026NE009201'`)
+await como(ADMIN, `insert into public.empenho_item (empenho_id, numero, descricao, tipo, quantidade, valor_unitario, valor_total)
+  select id, 1, 'VENTILADOR, PAREDE', 'permanente', 3, 100, 300 from public.empenho where codigo = '2026NE009210'`)
+await como(ADMIN, `insert into public.bem (descricao, quantidade, etapa, empenho_item_id)
+  select 'VENTILADORES', 3, 'previsto', i.id from public.empenho_item i join public.empenho e on e.id = i.empenho_id where e.codigo = '2026NE009210'`)
+await como(ADMIN, `insert into public.entrega (empenho_id, nf, valor, etapa)
+  select id, '999', 300, 'aguardando_trem' from public.empenho where codigo = '2026NE009210'`)
+bens = (await como(ADMIN, `select descricao, quantidade, etapa, nf from public.v_bem where ne = '2026NE009210' and not cancelado`)).rows
+assert.deepEqual(bens.map(b => [b.descricao, b.quantidade, b.etapa, b.nf]), [['VENTILADORES', 3, 'aguardando_trem', '999']])
 // rodar de novo não duplica
 await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009201'`)
 assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201'`)).n, 2)
