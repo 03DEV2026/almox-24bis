@@ -397,3 +397,7 @@ input, select, textarea { border-radius: 8px; }
 .tabela.compacta td { border-bottom-color: var(--linha); }
 .tabela.compacta tbody tr:nth-child(even) td { background: var(--zebra); }
 .bloco { border-top-color: var(--linha); }
+
+/* célula editável em lista de vínculo (ex.: quantidade recebida do item) */
+.celula-edicao { width: 5.5em; padding: 2px 6px; text-align: center; border: 1px solid var(--linha); border-radius: 6px; background: #fff; font: inherit; }
+.celula-edicao:focus { outline: 2px solid #4a86c5; border-color: transparent; }

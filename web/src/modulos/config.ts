@@ -75,10 +75,11 @@ const colunasItens: Coluna[] = [
   { campo: 'numero', titulo: 'Nº' }, { campo: 'descricao', titulo: 'Item' }, { campo: 'tipo', titulo: 'Tipo' },
   { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'valor_unitario', titulo: 'V. unit.', tipo: 'moeda' },
   { campo: 'valor_total', titulo: 'V. total', tipo: 'moeda' },
-  { campo: 'quantidade_entregue', titulo: 'Recebido', tipo: 'numero' },
+  { campo: 'quantidade_entregue', titulo: 'Recebido', tipo: 'numero', editavel: true },
 ]
 const itensDaNe = (visao: string, campoFk: string): Vinculo => ({
   titulo: 'Itens da NE', modulo: 'empenhos', visao, campoFk, ordem: { campo: 'numero' }, semFicha: true, colunas: colunasItens,
+  tabelaEdicao: 'empenho_item',
 })
 
 const vinculosEmpenho: Modulo['vinculos'] = [

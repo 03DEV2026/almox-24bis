@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { Modulo, Vinculo } from '../modulos/tipos'
+import type { Coluna, Modulo, Vinculo } from '../modulos/tipos'
 import { etapasDoModulo, moduloPorChave } from '../modulos/config'
 import { mensagemErro, supabase, type Linha } from '../lib/supabase'
 import { data as fmtData } from '../lib/formato'
@@ -25,14 +25,27 @@ function LinhaDoTempo({ etapas, atual }: { etapas: Etapa[]; atual: string }) {
   )
 }
 
-function ListaVinculo({ v, id, onNovo }: { v: Vinculo; id: number; onNovo?: () => void }) {
+function ListaVinculo({ v, id, onNovo, podeEscrever, onAlterado }: {
+  v: Vinculo; id: number; onNovo?: () => void; podeEscrever?: boolean; onAlterado?: () => void
+}) {
   const nav = useNavigate()
   const [linhas, setLinhas] = useState<Linha[]>([])
-  useEffect(() => {
+  const carregar = useCallback(() => {
     supabase.from(v.visao).select('*').eq(v.campoFk, id)
       .order(v.ordem?.campo ?? 'id', { ascending: v.ordem ? v.ordem.asc ?? true : false }).limit(500)
       .then(({ data }) => setLinhas(data ?? []))
   }, [v, id])
+  useEffect(carregar, [carregar])
+  const edita = (c: Coluna) => Boolean(c.editavel && v.tabelaEdicao && podeEscrever)
+  async function gravar(l: Linha, c: Coluna, texto: string) {
+    const novo = texto.trim() === '' ? null : Number(texto.replace(',', '.'))
+    if (novo !== null && (Number.isNaN(novo) || novo < 0)) return alert('Informe um número (ou deixe vazio).')
+    if ((l[c.campo] ?? null) === novo || Number(l[c.campo]) === novo) return
+    const { error } = await supabase.from(v.tabelaEdicao!).update({ [c.campo]: novo }).eq('id', l.id)
+    if (error) return alert(mensagemErro(error))
+    carregar()
+    onAlterado?.()
+  }
   return (
     <div className="bloco">
       <div className="bloco-topo">
@@ -45,12 +58,22 @@ function ListaVinculo({ v, id, onNovo }: { v: Vinculo; id: number; onNovo?: () =
           <tbody>
             {linhas.map(l => (
               <tr key={l.id} className={v.semFicha ? 'sem-clique' : ''} onClick={v.semFicha ? undefined : () => nav(`/${v.modulo}/${l.id}`)}>
-                {v.colunas.map(c => <td key={c.campo} className={c.tipo === 'moeda' || c.tipo === 'numero' ? 'num' : ''}><Valor tipo={c.tipo} v={l[c.campo]} /></td>)}
+                {v.colunas.map(c => (
+                  <td key={c.campo} className={c.tipo === 'moeda' || c.tipo === 'numero' ? 'num' : ''}>
+                    {edita(c)
+                      ? <input className="celula-edicao" inputMode="decimal" defaultValue={l[c.campo] ?? ''} title="Quantidade recebida (vazio = não informado)"
+                          onClick={e => e.stopPropagation()}
+                          onBlur={e => gravar(l, c, e.currentTarget.value)}
+                          onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} />
+                      : <Valor tipo={c.tipo} v={l[c.campo]} />}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
         </table>
       )}
+      {v.colunas.some(edita) && <p className="discreto">Recebido: informe só se a entrega veio incompleta. Vazio em todos os itens = NE recebida inteira.</p>}
     </div>
   )
 }
@@ -307,7 +330,7 @@ export function Ficha({ modulo, id, onFechar, onAlterado }: { modulo: Modulo; id
             {modulo.vinculos?.map(v => {
               const destino = moduloPorChave(v.modulo)
               return (
-                <ListaVinculo key={v.titulo + versao} v={v} id={id}
+                <ListaVinculo key={v.titulo + versao} v={v} id={id} podeEscrever={podeEscrever} onAlterado={atualizar}
                   onNovo={v.novo && destino && podeEscrever ? () => setNovoVinculo({ modulo: destino, inicial: { [v.novo!.campoFk]: id } }) : undefined} />
               )
             })}

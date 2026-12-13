@@ -14,6 +14,7 @@ export type Coluna = {
   largura?: number // largura inicial em px
   dica?: string // campo cujo valor aparece ao passar o mouse na célula (ex.: próximo passo)
   soFicha?: boolean // só aparece na ficha, não na lista
+  editavel?: boolean // editável direto na lista de vínculo (ver Vinculo.tabelaEdicao)
 }
 
 export type Campo = {
@@ -35,6 +36,7 @@ export type Vinculo = {
   novo?: { campoFk: string } // botão "+ novo" já ligado ao registro atual
   ordem?: { campo: string; asc?: boolean } // padrão: mais recentes primeiro
   semFicha?: boolean // linhas não abrem outra ficha (ex.: itens da NE)
+  tabelaEdicao?: string // tabela base onde gravar as colunas editáveis (por id)
 }
 
 export type FiltroRapido = {
