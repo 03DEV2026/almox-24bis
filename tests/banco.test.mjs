@@ -379,6 +379,11 @@ assert.deepEqual(await parcial(), [['CADEIRA ESCRITORIO', 2, 'aguardando_trem'],
 await como(ADMIN, `update public.empenho_item set quantidade_entregue = 3 where numero = 1 and empenho_id = (select id from public.empenho where codigo = '2026NE009212')`)
 assert.equal((await um(ADMIN, `select etapa from public.empenho where codigo = '2026NE009212'`)).etapa, 'entregue')
 assert.deepEqual(await parcial(), [['CADEIRA ESCRITORIO', 2, 'aguardando_trem'], ['MESA ESCRITORIO', 1, 'aguardando_trem'], ['MESA ESCRITORIO', 2, 'aguardando_trem']])
+// NE de contrato sai do acompanhamento de empenhos e aparece no contrato
+await como(ADMIN, `insert into public.contrato (codigo, objeto) values ('CTR-TESTE', 'Energia teste')`)
+await como(ADMIN, `update public.empenho set contrato_id = (select id from public.contrato where codigo = 'CTR-TESTE') where codigo = '2026NE009212'`)
+assert.equal((await um(ADMIN, `select acompanhar from public.v_empenho where codigo = '2026NE009212'`)).acompanhar, false)
+assert.equal((await um(ADMIN, `select nes from public.v_contrato where codigo = 'CTR-TESTE'`)).nes, 1)
 // rodar de novo não duplica
 await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009201'`)
 assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201' and not cancelado`)).n, 2)

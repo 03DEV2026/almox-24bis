@@ -428,11 +428,15 @@ export const MODULOS: Modulo[] = [
   {
     chave: 'contratos', icone: FileSignature, titulo: 'Contratos', singular: 'Contrato', grupo: 'Contratos', sigla: 'CTR',
     tabela: 'contrato', visao: 'v_contrato', codigoDigitado: true,
-    descricao: 'Contratos com vigência, empenhos e faturas. Alerta a 60 dias do fim.',
+    descricao: 'Contratos (energia CEMIG/Equatorial e outros): NEs, saldo a liquidar, faturas mensais e vigência. '
+      + 'NE ligada a contrato é acompanhada aqui, fora da lista de empenhos.',
     colunas: [
       { campo: 'objeto', titulo: 'Objeto' }, { campo: 'fornecedor', titulo: 'Fornecedor' },
-      { campo: 'vigencia_fim', titulo: 'Fim da vigência', tipo: 'data' }, { campo: 'dias_para_vencer', titulo: 'Dias p/ vencer', tipo: 'numero' },
-      { campo: 'empenhado', titulo: 'Empenhado', tipo: 'moeda' }, { campo: 'faturado', titulo: 'Faturado', tipo: 'moeda' },
+      { campo: 'nes', titulo: 'NEs', tipo: 'numero', largura: 60 },
+      { campo: 'empenhado', titulo: 'Empenhado', tipo: 'moeda' }, { campo: 'pago', titulo: 'Pago', tipo: 'moeda' },
+      { campo: 'a_liquidar', titulo: 'A liquidar', tipo: 'moeda' },
+      { campo: 'faturado', titulo: 'Faturado', tipo: 'moeda' }, { campo: 'faturas_abertas', titulo: 'Faturas em aberto', tipo: 'numero', largura: 80 },
+      { campo: 'vigencia_fim', titulo: 'Fim da vigência', tipo: 'data' },
     ],
     campos: [
       { campo: 'codigo', titulo: 'Número do contrato', tipo: 'texto', obrigatorio: true, ajuda: 'Ex.: CTR67/2026' },
@@ -447,8 +451,10 @@ export const MODULOS: Modulo[] = [
         colunas: [{ campo: 'unidade_consumidora', titulo: 'UC' }, { campo: 'competencia', titulo: 'Competência', tipo: 'data' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
       },
       {
-        titulo: 'Empenhos', modulo: 'empenhos', visao: 'v_empenho', campoFk: 'contrato_id',
-        colunas: [{ campo: 'codigo', titulo: 'NE' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
+        titulo: 'Empenhos', modulo: 'empenhos', visao: 'v_empenho', campoFk: 'contrato_id', ordem: { campo: 'codigo' },
+        colunas: [{ campo: 'codigo', titulo: 'NE' }, { campo: 'nd', titulo: 'ND' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' },
+          { campo: 'siafi_pago', titulo: 'Pago', tipo: 'moeda' }, { campo: 'saldo_a_liquidar', titulo: 'A liquidar', tipo: 'moeda' },
+          { campo: 'financeiro', titulo: 'Financeiro' }],
       },
     ],
     buscaEm: ['codigo', 'objeto', 'fornecedor', 'fiscal'],
