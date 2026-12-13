@@ -7,6 +7,7 @@ import { Login, NovaSenha } from './paginas/Login'
 import { Hoje } from './paginas/Hoje'
 import { PaginaModulo } from './paginas/PaginaModulo'
 import { Usuarios } from './paginas/Usuarios'
+import { ImportarSiafi } from './paginas/ImportarSiafi'
 
 function Rotas() {
   const { carregando, sessao, usuario, ehAdmin } = useSessao()
@@ -41,6 +42,7 @@ function Rotas() {
       <Routes>
         <Route path="/" element={<Hoje />} />
         {ehAdmin && <Route path="/usuarios" element={<Usuarios />} />}
+        {ehAdmin && <Route path="/importar-siafi" element={<ImportarSiafi />} />}
         <Route path="/:modulo" element={<PaginaModulo />} />
         <Route path="/:modulo/:id" element={<PaginaModulo />} />
       </Routes>

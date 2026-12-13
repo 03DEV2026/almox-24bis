@@ -16,7 +16,7 @@ export type Campo = {
   titulo: string
   tipo: 'texto' | 'textarea' | 'moeda' | 'numero' | 'data' | 'opcoes' | 'ref' | 'sim_nao'
   opcoes?: { valor: string; rotulo: string }[]
-  ref?: { tabela: string; rotulo: string; filtro?: Record<string, unknown> }
+  ref?: { tabela: string; rotulo: string; extra?: string; filtro?: Record<string, unknown> } // extra: 2ª coluna no rótulo (ex.: UG)
   obrigatorio?: boolean
   ajuda?: string
 }
@@ -52,6 +52,7 @@ export type Modulo = {
   ordem?: { campo: string; asc?: boolean }
   filtroFixo?: Record<string, unknown>
   filtrosRapidos?: FiltroRapido[]
+  rapidoPadrao?: number // filtro rápido já ligado ao abrir o módulo
   vinculos?: Vinculo[]
   somenteLeitura?: boolean
   semCodigo?: boolean // cadastros não têm código legível

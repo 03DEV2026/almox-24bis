@@ -8,8 +8,8 @@ import type { Campo, Coluna, Modulo } from './tipos'
 const REF = {
   fornecedor: { tabela: 'fornecedor', rotulo: 'nome' },
   secao: { tabela: 'secao', rotulo: 'sigla' },
-  empenho: { tabela: 'empenho', rotulo: 'codigo' },
-  empenhoEpc: { tabela: 'empenho', rotulo: 'codigo', filtro: { epc: true } },
+  empenho: { tabela: 'empenho', rotulo: 'codigo', extra: 'ug' },
+  empenhoEpc: { tabela: 'empenho', rotulo: 'codigo', extra: 'ug', filtro: { epc: true } },
   credito: { tabela: 'credito', rotulo: 'codigo' },
   contrato: { tabela: 'contrato', rotulo: 'codigo' },
   requisicao: { tabela: 'requisicao', rotulo: 'codigo' },
@@ -24,6 +24,7 @@ const obs: Campo = { campo: 'observacao', titulo: 'Observação', tipo: 'textare
 
 // ---- Empenhos (usado também em Restos a pagar) ----
 const colunasEmpenho: Coluna[] = [
+  { campo: 'ug', titulo: 'UG' },
   { campo: 'fornecedor', titulo: 'Fornecedor' },
   { campo: 'descricao', titulo: 'Material/serviço' },
   { campo: 'secao', titulo: 'Para' },
@@ -48,6 +49,17 @@ const camposEmpenho: Campo[] = [
   { campo: 'contrato_id', titulo: 'Contrato', tipo: 'ref', ref: REF.contrato },
   { campo: 'epc', titulo: 'Empenho de proteção de crédito (EPC)', tipo: 'sim_nao' },
   { campo: 'restos_a_pagar', titulo: 'Inscrito em restos a pagar', tipo: 'sim_nao' },
+  { campo: 'controle_almox', titulo: 'Acompanhado pelo almox', tipo: 'sim_nao', ajuda: 'Não = empenho de outra seção, só registrado' },
+  {
+    campo: 'tipo_ne', titulo: 'Tipo de NE', tipo: 'opcoes', opcoes: [
+      { valor: 'ORDINARIO', rotulo: 'Ordinário' }, { valor: 'ESTIMATIVO', rotulo: 'Estimativo' }, { valor: 'GLOBAL', rotulo: 'Global' },
+    ],
+  },
+  { campo: 'enquadramento', titulo: 'Enquadramento (SIAFI)', tipo: 'texto' },
+  { campo: 'nc', titulo: 'Nota de crédito (SIAFI)', tipo: 'texto' },
+  { campo: 'siafi_situacao', titulo: 'Situação no SIAFI', tipo: 'texto' },
+  { campo: 'siafi_em', titulo: 'Atualizado pelo SIAFI em', tipo: 'data' },
+  { campo: 'siafi_descricao', titulo: 'Descrição no SIAFI', tipo: 'textarea' },
   { campo: 'ug', titulo: 'UG', tipo: 'texto' },
   obs,
 ]
@@ -91,15 +103,19 @@ export const MODULOS: Modulo[] = [
     tabela: 'empenho', visao: 'v_empenho', codigoDigitado: true,
     descricao: 'A etapa do empenho é calculada pelas NFs, liquidações e SIAFI; emitida, enviada e anulada são manuais.',
     colunas: colunasEmpenho, campos: camposEmpenho, vinculos: vinculosEmpenho,
-    buscaEm: ['codigo', 'fornecedor', 'descricao', 'pi', 'nup'],
+    buscaEm: ['codigo', 'ug', 'fornecedor', 'descricao', 'pi', 'nup', 'nc', 'siafi_descricao'],
     ordem: { campo: 'emitido_em', asc: false },
     filtrosRapidos: [
-      { rotulo: 'Não enviadas', aplicar: { etapa: 'emitida' } },
+      { rotulo: 'Controle do almox', aplicar: { controle_almox: true } },
+      { rotulo: 'Outras seções', aplicar: { controle_almox: false } },
+      { rotulo: 'Não enviadas', aplicar: { etapa: 'emitida', controle_almox: true } },
       { rotulo: 'Sem entrega', aplicar: { etapa: 'enviada' } },
       { rotulo: 'Entrega parcial', aplicar: { etapa: 'entrega_parcial' } },
       { rotulo: 'Em liquidação', aplicar: { etapa: 'em_liquidacao' } },
       { rotulo: 'EPC', aplicar: { epc: true } },
+      { rotulo: 'Canceladas no SIAFI', aplicar: { siafi_situacao: 'CANCELADA' } },
     ],
+    rapidoPadrao: 0,
   },
   {
     chave: 'epc', icone: Repeat, titulo: 'Plano EPC', singular: 'Item do plano EPC', grupo: 'Orçamento', sigla: 'EPC',

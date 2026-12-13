@@ -130,4 +130,25 @@ const hoje = (await como(ADMIN, `select * from public.v_hoje`)).rows
 assert.ok(hoje.length > 0)
 console.log('ok painel Hoje')
 
+// 7. Importação do SIAFI: mesma NE em duas UGs; a da planilha (sem UG) acha a sua pelo nome
+await como(ADMIN, `insert into public.fornecedor (nome) values ('V ALE')`)
+await como(ADMIN, `insert into public.empenho (codigo, valor, fornecedor_id) select '2026NE000777', 500, id from public.fornecedor where nome = 'V ALE'`)
+const siafi = [
+  { ug: '160105', codigo: '2026NE000777', tipo: 'ORDINARIO', emissao: '2026-08-01', valor: 500, cnpj: '35.108.778/0001-01', favorecido: 'VALE COMERCIO E SERVICOS LTDA', obs: 'MAT PERMANENTE, 2026NC123456, NUP: 64076.006842/2026-11', enquadramento: 'DISCRICIONÁRIA', nd: '449052', situacao: 'CANCELADA' },
+  { ug: '167105', codigo: '2026NE000777', tipo: 'ESTIMATIVO', emissao: '2026-03-01', valor: 10, cnpj: '05.121.037/0001-91', favorecido: 'CENTRO DE TRATAMENTO OCULAR', obs: 'SERVICOS MEDICOS', enquadramento: 'SAÚDE', nd: '339039', situacao: 'ATIVA' },
+]
+const imp = await um(ADMIN, `select public.importar_siafi_ne('${JSON.stringify(siafi).replace(/'/g, "''")}'::jsonb) r`)
+assert.equal(imp.r.ug_definida, 1)
+assert.equal(imp.r.novos, 1)
+const ne777 = (await como(ADMIN, `select ug, etapa, controle_almox, nc, nup, fornecedor, prazo from public.v_empenho where codigo = '2026NE000777' order by ug`)).rows
+assert.equal(ne777[0].ug, '160105')
+assert.equal(ne777[0].etapa, 'anulada')
+assert.equal(ne777[0].nc, '2026NC123456')
+assert.equal(ne777[0].nup, '64076.006842/2026-11')
+assert.equal(ne777[0].fornecedor, 'VALE COMERCIO E SERVICOS LTDA')
+assert.equal(ne777[1].controle_almox, false)
+assert.equal(ne777[1].prazo, null)
+await assert.rejects(como(LEITOR, `select public.importar_siafi_ne('[]'::jsonb)`), /permiss/)
+console.log('ok importação do SIAFI')
+
 console.log('\nTodos os testes do banco passaram.')

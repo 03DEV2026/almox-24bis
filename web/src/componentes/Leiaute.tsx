@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { ChevronDown, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, UserCog, X, type LucideIcon } from 'lucide-react'
+import { ChevronDown, FileUp, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, UserCog, X, type LucideIcon } from 'lucide-react'
 import { GRUPOS, MODULOS } from '../modulos/config'
 import { useSessao } from '../lib/sessao'
 
@@ -108,6 +108,7 @@ export function Leiaute({ children }: { children: ReactNode }) {
             <div className="menu-grupo">
               <span className="menu-titulo estatico"><span>Sistema</span></span>
               <div className="menu-itens">
+                <ItemMenu para="/importar-siafi" rotulo="Importar SIAFI" Icone={FileUp} recolhido={recolhido} />
                 <ItemMenu para="/usuarios" rotulo="Usuários" Icone={UserCog} recolhido={recolhido} />
               </div>
             </div>

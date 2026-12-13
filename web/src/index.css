@@ -241,3 +241,13 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--marca); out
 .cartao h1 { color: var(--marca); }
 .cartao label { display: flex; flex-direction: column; gap: 4px; }
 .cartao label > span { font-size: 0.85rem; color: var(--discreto); }
+
+/* importação */
+.importar { max-width: 860px; }
+.arquivo {
+  display: flex; align-items: center; gap: 10px; margin: 16px 0; padding: 18px 16px; cursor: pointer;
+  border: 1.5px dashed var(--borda); border-radius: var(--raio); background: var(--painel); color: var(--discreto);
+}
+.arquivo:hover { border-color: var(--marca); color: var(--marca); }
+.arquivo input { display: none; }
+.tabela.resumo td:first-child { color: var(--discreto); }

@@ -42,7 +42,7 @@ export function Lista({ modulo, versao, onNovo }: { modulo: Modulo; versao: numb
 
   const filtros = {
     busca: buscaAtiva,
-    rapido: Number(params.get('rapido') ?? -1),
+    rapido: Number(params.get('rapido') ?? modulo.rapidoPadrao ?? -1),
     situacao: params.get('situacao') ?? '',
     etapa: params.get('etapa') ?? '',
     cancelados: params.get('cancelados') === '1',
@@ -146,7 +146,7 @@ export function Lista({ modulo, versao, onNovo }: { modulo: Modulo; versao: numb
         <div className="rapidos">
           {modulo.filtrosRapidos.map((f, i) => (
             <button key={f.rotulo} className={`chip ${filtros.rapido === i ? 'ativo' : ''}`}
-              onClick={() => setFiltro('rapido', filtros.rapido === i ? '' : String(i))}>{f.rotulo}</button>
+              onClick={() => setFiltro('rapido', filtros.rapido === i ? '-1' : String(i))}>{f.rotulo}</button>
           ))}
         </div>
       )}

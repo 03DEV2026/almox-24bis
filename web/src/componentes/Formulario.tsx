@@ -47,10 +47,13 @@ export function Formulario({ modulo, id, inicial, onFechar, onSalvo }: {
       for (const c of modulo.campos) v[c.campo] = paraTexto(base[c.campo], c.tipo)
       const refs: Record<string, { id: number; rotulo: string }[]> = {}
       await Promise.all(modulo.campos.filter(c => c.tipo === 'ref' && c.ref).map(async c => {
-        let q = supabase.from(c.ref!.tabela).select(`id, ${c.ref!.rotulo}`).order(c.ref!.rotulo).limit(2000)
+        const { rotulo, extra } = c.ref!
+        let q = supabase.from(c.ref!.tabela).select(`id, ${rotulo}${extra ? `, ${extra}` : ''}`).order(rotulo).limit(5000)
         if (c.ref!.filtro) q = q.match(c.ref!.filtro)
         const { data } = await q
-        refs[c.campo] = (data ?? []).map((r: Linha) => ({ id: r.id, rotulo: String(r[c.ref!.rotulo] ?? r.id) }))
+        refs[c.campo] = (data ?? []).map((r: Linha) => ({
+          id: r.id, rotulo: [r[rotulo] ?? r.id, extra ? r[extra] : null].filter(Boolean).join(' · '),
+        }))
         // garante que o valor atual aparece mesmo fora do filtro
         const atual = base[c.campo]
         if (atual && !refs[c.campo].some(o => o.id === atual)) refs[c.campo].unshift({ id: atual, rotulo: `#${atual}` })
