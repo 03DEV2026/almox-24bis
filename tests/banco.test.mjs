@@ -186,4 +186,40 @@ await como(ADMIN, `update public.empenho set observacao = 'REQ Nº 1 - NPOR' whe
 assert.equal((await um(ADMIN, `select secao from public.v_empenho where codigo = '2026NE009001'`)).secao, 'ALMOX')
 console.log('ok setor responsável, prazo de entrega e dias')
 
+// 10. Saldos de liquidação (planilhão): só fica em acompanhamento quem tem saldo a liquidar
+await como(ADMIN, `insert into public.empenho (codigo, ug, valor, etapa, enviado_em) values
+  ('2026NE009101', '160105', 1000, 'enviada', current_date - 60),
+  ('2026NE009102', '160105', 500, 'enviada', current_date - 60),
+  ('2026NE009103', '160105', 800, 'enviada', current_date - 60),
+  ('2026NE009104', '160105', 300, 'anulada', null)`)
+const plan = [
+  { ug: '160105', codigo: '2026NE009101', a_liquidar: 0, em_liquidacao: 0, liquidado: 0, pago: 600 },
+  { ug: '160105', codigo: '2026NE009101', a_liquidar: 0, em_liquidacao: 0, liquidado: 0, pago: 400 }, // 2ª linha (outro ND) soma
+  { ug: '160105', codigo: '2026NE009102', a_liquidar: 0, em_liquidacao: 0, liquidado: 500, pago: 0 },
+  { ug: '160105', codigo: '2026NE009103', a_liquidar: 300, em_liquidacao: 0, liquidado: 0, pago: 500 },
+  { ug: '160105', codigo: '2026NE009104', a_liquidar: 300, em_liquidacao: 0, liquidado: 0, pago: 0 },
+  { ug: '160105', codigo: '2026NE009999', a_liquidar: 10, em_liquidacao: 0, liquidado: 0, pago: 0 },
+]
+const sal = (await um(ADMIN, `select public.importar_siafi_saldos('${JSON.stringify(plan)}'::jsonb) r`)).r
+assert.equal(sal.nes, 5)
+assert.equal(sal.atualizados, 4)
+assert.equal(sal.nao_encontrados, 1)
+assert.equal(sal.pendencias, 1)
+const st = Object.fromEntries((await como(ADMIN, `select codigo, etapa, acompanhar, situacao, saldo_a_liquidar, liquidado_a_pagar, entrega_dias
+  from public.v_empenho where codigo like '2026NE0091%'`)).rows.map(r => [r.codigo, r]))
+assert.equal(st['2026NE009101'].etapa, 'paga')
+assert.equal(st['2026NE009101'].acompanhar, false)
+assert.equal(st['2026NE009101'].situacao, 'concluido')
+assert.equal(st['2026NE009102'].etapa, 'liquidada')
+assert.equal(st['2026NE009102'].acompanhar, false)
+assert.equal(st['2026NE009102'].situacao, 'sem_prazo')
+assert.equal(Number(st['2026NE009102'].liquidado_a_pagar), 500)
+assert.equal(st['2026NE009103'].etapa, 'em_liquidacao')
+assert.equal(st['2026NE009103'].acompanhar, true)
+assert.equal(Number(st['2026NE009103'].saldo_a_liquidar), 300)
+assert.equal(st['2026NE009104'].etapa, 'anulada')
+assert.equal(st['2026NE009104'].acompanhar, false)
+await assert.rejects(como(LEITOR, `select public.importar_siafi_saldos('[]'::jsonb)`), /permiss/)
+console.log('ok saldos de liquidação: pagos finalizados, só saldo a liquidar em acompanhamento')
+
 console.log('\nTodos os testes do banco passaram.')
