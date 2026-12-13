@@ -401,3 +401,13 @@ input, select, textarea { border-radius: 8px; }
 /* célula editável em lista de vínculo (ex.: quantidade recebida do item) */
 .celula-edicao { width: 5.5em; padding: 2px 6px; text-align: center; border: 1px solid var(--linha); border-radius: 6px; background: #fff; font: inherit; }
 .celula-edicao:focus { outline: 2px solid #4a86c5; border-color: transparent; }
+
+/* empenhos: Entrega / Recebimento / Financeiro */
+td.col-entrega_status, td.col-recebimento, td.col-financeiro { font-size: 12.5px; }
+td.col-entrega_status[data-v="Parcial"] { color: #a86b00; font-weight: 600; }
+td.col-entrega_status[data-v="Não enviada"] { color: #b4463d; }
+td.col-recebimento[data-v^="Falta"] { color: #a86b00; font-weight: 600; }
+td.col-recebimento[data-v$="em exame"] { color: #2f6aa8; font-weight: 600; }
+td.col-recebimento[data-v="TREM concluído"], td.col-recebimento[data-v="No Siscofis"] { color: #3c8a4f; }
+td.col-financeiro[data-v="Paga"] { color: #3c8a4f; }
+td.col-financeiro[data-v$="⚠"] { color: #b4463d; font-weight: 600; }
