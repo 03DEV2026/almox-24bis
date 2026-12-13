@@ -315,3 +315,7 @@ body.redimensionando { cursor: col-resize; user-select: none; }
 .tabela.grade .selo { white-space: normal; line-height: 1.2; display: inline-block; font-size: 0.74rem; }
 .tabela.grade .filtros-coluna input[type='month'] { font-size: 0.72rem; padding: 2px 2px; }
 .tabela.grade .filtros-coluna input[type='month']:not(.ativo) { color: var(--discreto); }
+
+/* vínculos que não abrem ficha (itens da NE) */
+.tabela tr.sem-clique { cursor: default; }
+.tabela tr.sem-clique:hover td { background: inherit; }

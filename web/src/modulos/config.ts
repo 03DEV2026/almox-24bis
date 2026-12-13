@@ -73,6 +73,15 @@ const camposEmpenho: Campo[] = [
 ]
 const vinculosEmpenho: Modulo['vinculos'] = [
   {
+    titulo: 'Itens da NE', modulo: 'empenhos', visao: 'v_empenho_item', campoFk: 'empenho_id',
+    ordem: { campo: 'numero' }, semFicha: true,
+    colunas: [
+      { campo: 'numero', titulo: 'Nº' }, { campo: 'descricao', titulo: 'Item' }, { campo: 'tipo', titulo: 'Tipo' },
+      { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'valor_unitario', titulo: 'V. unit.', tipo: 'moeda' },
+      { campo: 'valor_total', titulo: 'V. total', tipo: 'moeda' },
+    ],
+  },
+  {
     titulo: 'Entregas (NFs)', modulo: 'entregas', visao: 'v_entrega', campoFk: 'empenho_id', novo: { campoFk: 'empenho_id' },
     colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'nf', titulo: 'NF' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }, { campo: 'situacao', titulo: 'Situação', tipo: 'situacao' }],
   },

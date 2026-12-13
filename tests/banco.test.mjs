@@ -222,4 +222,43 @@ assert.equal(st['2026NE009104'].acompanhar, false)
 await assert.rejects(como(LEITOR, `select public.importar_siafi_saldos('[]'::jsonb)`), /permiss/)
 console.log('ok saldos de liquidação: pagos finalizados, só saldo a liquidar em acompanhamento')
 
+// 11. Itens das NEs: permanente sempre; consumo sem alimentação e saúde; pagos e serviços fora
+await como(ADMIN, `insert into public.empenho (codigo, ug, valor, nd, enquadramento, etapa, enviado_em) values
+  ('2026NE009201', '167105', 3000, '449052', 'SAÚDE', 'enviada', current_date),
+  ('2026NE009202', '167105', 900, '339030', 'SAÚDE', 'enviada', current_date),
+  ('2026NE009203', '160105', 500, '339030', 'ALIMENTAÇÃO', 'emitida', null),
+  ('2026NE009204', '160105', 700, '339039', 'DISCRICIONÁRIA', 'emitida', null),
+  ('2026NE009205', '160105', 400, '449052', 'DISCRICIONÁRIA', 'emitida', null)`)
+await como(ADMIN, `update public.empenho set siafi_liquidado = 400, siafi_pago = 400 where codigo = '2026NE009205'`)
+const itens = [
+  { ug: '167105', codigo: '2026NE009201', numero: 1, item_compra: '00010', descricao: 'MICROCOMPUTADOR, MEMORIA RAM 16 GB', quantidade: 2, valor_unitario: 1500, valor_total: 3000 },
+  { ug: '167105', codigo: '2026NE009202', numero: 1, item_compra: '00020', descricao: 'CIMENTO PORTLAND, TIPO CPIV-32', quantidade: 10, valor_unitario: 40, valor_total: 400 },
+  { ug: '167105', codigo: '2026NE009202', numero: 2, item_compra: '00021', descricao: 'LIMA USO ODONTOLOGICO, ACO INOX', quantidade: 5, valor_unitario: 60, valor_total: 300 },
+  { ug: '167105', codigo: '2026NE009202', numero: 3, item_compra: '00022', descricao: 'LORATADINA, CONCENTRACAO 10MG', quantidade: 100, valor_unitario: 2, valor_total: 200 },
+  { ug: '160105', codigo: '2026NE009203', numero: 1, item_compra: '00030', descricao: 'ACHOCOLATADO EM PO', quantidade: 50, valor_unitario: 10, valor_total: 500 },
+  { ug: '160105', codigo: '2026NE009204', numero: 1, item_compra: '00040', descricao: 'SERVICO DE MANUTENCAO', quantidade: 1, valor_unitario: 700, valor_total: 700 },
+  { ug: '160105', codigo: '2026NE009205', numero: 1, item_compra: '00050', descricao: 'MESA ESCRITORIO', quantidade: 1, valor_unitario: 400, valor_total: 400 },
+  { ug: '160105', codigo: '2026NE999999', numero: 1, item_compra: '00060', descricao: 'NE QUE NAO EXISTE', quantidade: 1, valor_unitario: 1, valor_total: 1 },
+]
+const ri = (await um(ADMIN, `select public.importar_siafi_itens($1::jsonb) r`, [JSON.stringify(itens)])).r
+assert.equal(ri.itens_novos, 2)
+assert.equal(ri.empenhos, 2)
+assert.equal(ri.ignorados_saude, 2)
+assert.equal(ri.ignorados_alimentacao, 1)
+assert.equal(ri.ignorados_servico, 1)
+assert.equal(ri.ignorados_pagos_ou_anulados, 1)
+assert.equal(ri.ignorados_sem_ne, 1)
+const lst = (await como(ADMIN, `select ne, numero, tipo, descricao, quantidade, a_entregar from public.v_empenho_item where ne like '2026NE0092%' order by ne, numero`)).rows
+assert.deepEqual(lst.map(r => [r.ne, r.tipo]), [['2026NE009201', 'permanente'], ['2026NE009202', 'consumo']])
+assert.equal(Number(lst[0].a_entregar), 2)
+// reimportar com anulação parcial atualiza, sem duplicar
+itens[0].quantidade = 1; itens[0].valor_total = 1500
+const ri2 = (await um(ADMIN, `select public.importar_siafi_itens($1::jsonb) r`, [JSON.stringify(itens)])).r
+assert.equal(ri2.itens_novos, 0)
+assert.equal(ri2.itens_atualizados, 2)
+assert.equal(Number((await um(ADMIN, `select quantidade from public.v_empenho_item where ne = '2026NE009201'`)).quantidade), 1)
+await assert.rejects(como(LEITOR, `select public.importar_siafi_itens('[]'::jsonb)`), /permiss/)
+await assert.rejects(como(ADMIN, `delete from public.empenho_item`).then(r => { if (r.affectedRows) throw new Error('apagou') ; throw new Error('sem permissão') }), /permiss/)
+console.log('ok itens das NEs: permanente sempre, consumo sem alimentação/saúde, pagos e serviços fora')
+
 console.log('\nTodos os testes do banco passaram.')

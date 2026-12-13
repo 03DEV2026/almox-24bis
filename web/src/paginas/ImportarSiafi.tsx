@@ -12,6 +12,14 @@ const ROTULOS_SALDOS: Record<string, string> = {
   almox_pagos: 'Almox: totalmente pagos (finalizados)', pendencias: 'Pendências para conferir',
 }
 
+const ROTULOS_ITENS: Record<string, string> = {
+  linhas: 'Itens lidos (já somadas inclusões, reforços e anulações)', empenhos: 'Empenhos abertos que receberam itens',
+  itens_novos: 'Itens incluídos', itens_atualizados: 'Itens atualizados',
+  ignorados_pagos_ou_anulados: 'Ignorados: empenho pago, anulado ou zerado', ignorados_servico: 'Ignorados: serviço (não é material)',
+  ignorados_alimentacao: 'Ignorados: consumo de alimentação', ignorados_saude: 'Ignorados: consumo de saúde',
+  ignorados_item_anulado: 'Ignorados: item totalmente anulado', ignorados_sem_ne: 'Ignorados: NE que não está no sistema',
+}
+
 const ROTULOS: Record<string, string> = {
   linhas: 'Linhas lidas', atualizados: 'Empenhos atualizados', novos: 'Empenhos novos (fora do controle do almox)',
   ug_definida: 'Empenhos das planilhas que ganharam a UG', anuladas_agora: 'Passaram a anuladas (canceladas no SIAFI)',
@@ -41,12 +49,12 @@ export function ImportarSiafi() {
 
   async function importar() {
     if (!rel) return
-    const lotes: unknown[][] = rel.tipo === 'ne' ? emLotes(rel.linhas) : emLotes(rel.linhas)
-    const funcao = rel.tipo === 'ne' ? 'importar_siafi_ne' : 'importar_siafi_saldos'
+    const lotes: unknown[][] = rel.tipo === 'ne' ? emLotes(rel.linhas) : rel.tipo === 'saldos' ? emLotes(rel.linhas) : emLotes(rel.linhas)
+    const funcao = { ne: 'importar_siafi_ne', saldos: 'importar_siafi_saldos', itens: 'importar_siafi_itens' }[rel.tipo]
     const total: Record<string, number> = {}
     for (let i = 0; i < lotes.length; i++) {
       setProgresso(`Enviando lote ${i + 1} de ${lotes.length}…`)
-      const { data, error } = await supabase.rpc(funcao, { p_linhas: lotes[i] })
+      const { data, error } = await supabase.rpc(funcao, rel.tipo === 'itens' ? { p_itens: lotes[i] } : { p_linhas: lotes[i] })
       if (error) {
         setProgresso('')
         return setErro(`Lote ${i + 1}: ${mensagemErro(error)}. Os lotes anteriores já foram gravados; pode importar de novo, sem duplicar.`)
@@ -68,7 +76,7 @@ export function ImportarSiafi() {
   const nes = linhas ? new Set(linhas.map(l => `${l.ug}/${l.codigo}`)).size : 0
   const soma = (k: 'a_liquidar' | 'em_liquidacao' | 'liquidado' | 'pago') =>
     rel?.tipo === 'saldos' ? rel.linhas.reduce((s, l) => s + l[k], 0) : 0
-  const rotulos = rel?.tipo === 'saldos' ? ROTULOS_SALDOS : ROTULOS
+  const rotulos = rel?.tipo === 'saldos' ? ROTULOS_SALDOS : rel?.tipo === 'itens' ? ROTULOS_ITENS : ROTULOS
 
   return (
     <section className="importar">
@@ -81,20 +89,30 @@ export function ImportarSiafi() {
           fora do controle do almox e sem prazo; marque os que forem do almox na ficha.</li>
         <li><strong>Planilhão de saldos</strong> (A_LIQUIDAR, EM_LIQUIDACAO, LIQUIDADO, PAGO): atualiza a liquidação dos empenhos que já
           existem. Fica em acompanhamento só quem tem saldo a liquidar; o totalmente pago vira <strong>Paga</strong> (finalizado).</li>
+        <li><strong>Itens das NEs</strong> (NR ITEM, OPERACAO, QUANTIDADE…; o .xls do SIAFI também serve): inclui os itens nos empenhos
+          abertos. Permanente: todos. Consumo: fora alimentação e saúde. Pagos, anulados e serviços ficam sem itens.</li>
       </ul>
 
       <label className="arquivo">
         <FileUp size={20} />
         <span>{nome || 'Escolher arquivo do SIAFI…'}</span>
-        <input type="file" accept=".xlsx" onChange={e => escolher(e.target.files?.[0])} />
+        <input type="file" accept=".xlsx,.xls,.html,.htm" onChange={e => escolher(e.target.files?.[0])} />
       </label>
 
       {erro && <p className="erro">{erro}</p>}
 
       {rel && linhas && !resultado && (
         <div className="bloco">
-          <p className="discreto">{rel.tipo === 'ne' ? 'Relatório Nota de Empenho' : 'Planilhão de saldos de liquidação'}</p>
-          {rel.tipo === 'ne' ? (
+          <p className="discreto">{{ ne: 'Relatório Nota de Empenho', saldos: 'Planilhão de saldos de liquidação', itens: 'Itens das notas de empenho' }[rel.tipo]}</p>
+          {rel.tipo === 'itens' ? (
+            <>
+              <p>
+                <strong>{rel.operacoes}</strong> operações · <strong>{linhas.length}</strong> itens · <strong>{nes}</strong> empenhos · UGs {ugs.join(', ')}
+                {ignoradas > 0 && <span className="discreto"> · {ignoradas} linhas sem NE/item ignoradas</span>}
+              </p>
+              <p className="discreto">O sistema aplica a regra e grava só os itens de empenhos abertos.</p>
+            </>
+          ) : rel.tipo === 'ne' ? (
             <>
               <p>
                 <strong>{linhas.length}</strong> empenhos lidos · UGs {ugs.join(', ')} · {canceladas} cancelados no SIAFI
@@ -114,7 +132,7 @@ export function ImportarSiafi() {
             </>
           )}
           <button className="botao primario" disabled={Boolean(progresso)} onClick={importar}>
-            {progresso || (rel.tipo === 'ne' ? `Importar ${linhas.length} empenhos` : `Atualizar saldos de ${nes} empenhos`)}
+            {progresso || (rel.tipo === 'ne' ? `Importar ${linhas.length} empenhos` : rel.tipo === 'saldos' ? `Atualizar saldos de ${nes} empenhos` : `Incluir itens nos empenhos abertos`)}
           </button>
         </div>
       )}
@@ -131,7 +149,7 @@ export function ImportarSiafi() {
           </table>
           <p className="discreto">
             As pendências aparecem nos comentários de cada empenho.{' '}
-            {rel?.tipo === 'saldos'
+            {rel?.tipo !== 'ne'
               ? <Link to="/empenhos">Ver empenhos em acompanhamento</Link>
               : <Link to="/empenhos?rapido=1">Ver empenhos de outras seções</Link>}.
           </p>

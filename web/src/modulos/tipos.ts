@@ -31,6 +31,8 @@ export type Vinculo = {
   campoFk: string // coluna na visão que aponta para o registro atual
   colunas: Coluna[]
   novo?: { campoFk: string } // botão "+ novo" já ligado ao registro atual
+  ordem?: { campo: string; asc?: boolean } // padrão: mais recentes primeiro
+  semFicha?: boolean // linhas não abrem outra ficha (ex.: itens da NE)
 }
 
 export type FiltroRapido = {

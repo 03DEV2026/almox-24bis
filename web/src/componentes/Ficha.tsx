@@ -29,7 +29,8 @@ function ListaVinculo({ v, id, onNovo }: { v: Vinculo; id: number; onNovo?: () =
   const nav = useNavigate()
   const [linhas, setLinhas] = useState<Linha[]>([])
   useEffect(() => {
-    supabase.from(v.visao).select('*').eq(v.campoFk, id).order('id', { ascending: false }).limit(200)
+    supabase.from(v.visao).select('*').eq(v.campoFk, id)
+      .order(v.ordem?.campo ?? 'id', { ascending: v.ordem ? v.ordem.asc ?? true : false }).limit(500)
       .then(({ data }) => setLinhas(data ?? []))
   }, [v, id])
   return (
@@ -40,10 +41,10 @@ function ListaVinculo({ v, id, onNovo }: { v: Vinculo; id: number; onNovo?: () =
       </div>
       {linhas.length > 0 && (
         <table className="tabela compacta">
-          <thead><tr>{v.colunas.map(c => <th key={c.campo}>{c.titulo}</th>)}</tr></thead>
+          <thead><tr>{v.colunas.map(c => <th key={c.campo} className={c.tipo === 'moeda' || c.tipo === 'numero' ? 'num' : ''}>{c.titulo}</th>)}</tr></thead>
           <tbody>
             {linhas.map(l => (
-              <tr key={l.id} onClick={() => nav(`/${v.modulo}/${l.id}`)}>
+              <tr key={l.id} className={v.semFicha ? 'sem-clique' : ''} onClick={v.semFicha ? undefined : () => nav(`/${v.modulo}/${l.id}`)}>
                 {v.colunas.map(c => <td key={c.campo} className={c.tipo === 'moeda' || c.tipo === 'numero' ? 'num' : ''}><Valor tipo={c.tipo} v={l[c.campo]} /></td>)}
               </tr>
             ))}

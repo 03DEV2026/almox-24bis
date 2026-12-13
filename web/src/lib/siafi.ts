@@ -1,6 +1,7 @@
 // Leitura dos relatórios do SIAFI (.xlsx) e envio em lotes para o banco:
 //  - "Nota de Empenho": dados da NE (valor, favorecido, ND, situação…)
 //  - "planilhão" de saldos: A LIQUIDAR, EM LIQUIDAÇÃO, LIQUIDADO, PAGO por UG/NE/ND
+//  - itens das NEs: INCLUSÃO / REFORÇO / ANULAÇÃO por item (o SIAFI exporta em HTML com extensão .xls)
 import { readSheet } from 'read-excel-file/browser'
 
 export type LinhaSiafi = {
@@ -13,9 +14,15 @@ export type LinhaSaldo = {
   ug: string; codigo: string; a_liquidar: number; em_liquidacao: number; liquidado: number; pago: number
 }
 
+export type LinhaItem = {
+  ug: string; codigo: string; numero: number; item_compra: string | null; descricao: string
+  quantidade: number; valor_unitario: number | null; valor_total: number
+}
+
 export type Relatorio =
   | { tipo: 'ne'; linhas: LinhaSiafi[]; ignoradas: number }
   | { tipo: 'saldos'; linhas: LinhaSaldo[]; ignoradas: number }
+  | { tipo: 'itens'; linhas: LinhaItem[]; ignoradas: number; operacoes: number }
 
 const chave = (s: unknown) =>
   String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '')
@@ -41,14 +48,69 @@ function paraNumero(v: unknown): number {
   return Number.isFinite(n) ? n : 0
 }
 
+// Tabela HTML (o ".xls" do SIAFI/Tesouro Gerencial), com as células mescladas (rowspan) repetidas
+async function lerHtml(arquivo: File): Promise<unknown[][]> {
+  const doc = new DOMParser().parseFromString(await arquivo.text(), 'text/html')
+  const grade: unknown[][] = []
+  doc.querySelectorAll('tr').forEach((tr, i) => {
+    grade[i] ??= []
+    let col = 0
+    tr.querySelectorAll('td, th').forEach(celula => {
+      while (grade[i][col] !== undefined) col++
+      const c = celula as HTMLTableCellElement
+      const texto = (c.textContent ?? '').replace(/\s+/g, ' ').trim()
+      for (let r = 0; r < Math.max(1, c.rowSpan); r++) {
+        grade[i + r] ??= []
+        for (let k = 0; k < Math.max(1, c.colSpan); k++) grade[i + r][col + k] = texto
+      }
+      col += Math.max(1, c.colSpan)
+    })
+  })
+  return grade.filter(Boolean)
+}
+
 export async function lerRelatorio(arquivo: File): Promise<Relatorio> {
-  const dados = await readSheet(arquivo)
+  const inicio = (await arquivo.slice(0, 512).text()).trimStart().toLowerCase()
+  const dados = inicio.startsWith('<') ? await lerHtml(arquivo) : await readSheet(arquivo)
   // o cabeçalho é a primeira linha que tem a coluna do número da NE
   const iCab = dados.findIndex(r => r.some(c => ['NR', 'NE', 'NOTADEEMPENHO'].includes(chave(c))))
   if (iCab < 0) throw new Error('Não achei o cabeçalho (coluna "NR" ou "NE"). É um relatório do SIAFI?')
   const cab = dados[iCab].map(chave)
   const texto = (v: unknown) => (v === null || v === undefined || String(v).trim() === '' ? null : String(v).trim())
   const ugDe = (v: unknown) => String(v ?? '').trim().replace(/\.0$/, '')
+
+  // itens das NEs: soma as operações de cada item (inclusão e reforço somam, anulação subtrai)
+  if (cab.includes('NRITEM') && cab.includes('OPERACAO')) {
+    const i = (nomes: string[]) => cab.findIndex(c => nomes.includes(c))
+    const iUg = i(['UG']), iNe = i(['NE']), iNr = i(['NRITEM']), iOp = i(['OPERACAO']), iIt = i(['ITEM'])
+    const iQ = i(['QUANTIDADE']), iVu = i(['VUNIT', 'VALORUNITARIO']), iVt = i(['VTOTAL', 'VALORTOTAL'])
+    const itens = new Map<string, LinhaItem>()
+    let ignoradas = 0, operacoes = 0
+    for (const r of dados.slice(iCab + 1)) {
+      const codigo = String(r[iNe] ?? '').trim().toUpperCase()
+      const numero = Number(String(r[iNr] ?? '').trim())
+      const op = chave(r[iOp])
+      if (!/^\d{4}NE\d{6}$/.test(codigo) || !r[iUg] || !numero || !op) { ignoradas++; continue }
+      operacoes++
+      const ug = ugDe(r[iUg])
+      const k = `${ug}|${codigo}|${numero}`
+      const desc = String(r[iIt] ?? '').trim()
+      const m = /^ITEM COMPRA:\s*(\d+)\s*-\s*(.*)$/i.exec(desc)
+      const it = itens.get(k) ?? {
+        ug, codigo, numero, item_compra: m?.[1] ?? null, descricao: (m?.[2] ?? desc).trim(),
+        quantidade: 0, valor_unitario: null, valor_total: 0,
+      }
+      const sinal = op.startsWith('ANULA') ? -1 : 1
+      it.quantidade += sinal * paraNumero(r[iQ])
+      it.valor_total += sinal * paraNumero(r[iVt])
+      if (op.startsWith('INCLUS') || it.valor_unitario === null) it.valor_unitario = paraNumero(r[iVu])
+      itens.set(k, it)
+    }
+    const linhas = [...itens.values()].map(l => ({
+      ...l, quantidade: Math.round(l.quantidade * 10000) / 10000, valor_total: Math.round(l.valor_total * 100) / 100,
+    }))
+    return { tipo: 'itens', linhas, ignoradas, operacoes }
+  }
 
   // planilhão de saldos
   if (cab.includes('ALIQUIDAR') || cab.includes('PAGO')) {
