@@ -12,6 +12,7 @@ export type Coluna = {
   filtro?: 'lista' | 'nenhum' // lista: o filtro do cabeçalho oferece os valores existentes
   ordenarPor?: string // campo usado na ordenação (ex.: etapa_ordem para a coluna Etapa)
   largura?: number // largura inicial em px
+  dica?: string // campo cujo valor aparece ao passar o mouse na célula (ex.: próximo passo)
 }
 
 export type Campo = {

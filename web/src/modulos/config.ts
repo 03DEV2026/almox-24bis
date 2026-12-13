@@ -31,10 +31,10 @@ const colunasEmpenho: Coluna[] = [
   { campo: 'fornecedor', titulo: 'Fornecedor', largura: 260 },
   { campo: 'secao', titulo: 'Setor Responsável', filtro: 'lista', largura: 104 },
   { campo: 'enquadramento', titulo: 'Enquadramento', filtro: 'lista', largura: 128 },
-  { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa', ordenarPor: 'etapa_ordem', largura: 124 },
+  { campo: 'etapa_detalhe', titulo: 'Etapa', tipo: 'etapa', ordenarPor: 'etapa_ordem', largura: 136, dica: 'aguardando' },
   { campo: 'situacao', titulo: 'Situação', tipo: 'situacao', largura: 96 },
   { campo: 'entrega_prazo', titulo: 'Prazo de Entrega', tipo: 'data', largura: 96 },
-  { campo: 'entrega_dias', titulo: 'Dias', tipo: 'dias', largura: 64 },
+  { campo: 'dias', titulo: 'Dias', tipo: 'dias', largura: 64, dica: 'aguardando' },
 ]
 const camposEmpenho: Campo[] = [
   { campo: 'codigo', titulo: 'Número da NE', tipo: 'texto', obrigatorio: true, ajuda: 'Como no SIAFI: 2026NE001104' },
@@ -118,7 +118,7 @@ export const MODULOS: Modulo[] = [
   {
     chave: 'empenhos', icone: FileText, titulo: 'Empenhos', singular: 'Empenho', grupo: 'Orçamento', sigla: 'NE',
     tabela: 'empenho', visao: 'v_empenho', codigoDigitado: true,
-    descricao: 'Em acompanhamento: só empenhos com saldo a liquidar no SIAFI. Totalmente pago = finalizado.',
+    descricao: 'Em acompanhamento: só empenhos com saldo a liquidar no SIAFI. Dias = prazo do passo pendente (passe o mouse para ver qual). Permanente recebido exige TREM.',
     colunas: colunasEmpenho, colunasCompletas: true, campos: camposEmpenho, vinculos: vinculosEmpenho,
     buscaEm: ['codigo', 'ug', 'fornecedor', 'secao', 'nd', 'enquadramento', 'descricao', 'pi', 'nup', 'nc', 'siafi_descricao'],
     ordem: { campo: 'emitido_em', asc: false },

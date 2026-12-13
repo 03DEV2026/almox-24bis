@@ -261,4 +261,34 @@ await assert.rejects(como(LEITOR, `select public.importar_siafi_itens('[]'::json
 await assert.rejects(como(ADMIN, `delete from public.empenho_item`).then(r => { if (r.affectedRows) throw new Error('apagou') ; throw new Error('sem permissão') }), /permiss/)
 console.log('ok itens das NEs: permanente sempre, consumo sem alimentação/saúde, pagos e serviços fora')
 
+// 12. Permanente recebido exige TREM; "aguardando entrega" não conta como recebido; prazo do passo pendente
+await como(ADMIN, `insert into public.empenho (codigo, ug, valor, nd, etapa, enviado_em, emitido_em) values
+  ('2026NE009301', '160105', 1000, '449052', 'enviada', current_date - 40, current_date - 40),
+  ('2026NE009302', '160105', 500, '339030', 'emitida', null, current_date - 10)`)
+const en9301 = await um(ADMIN, `insert into public.entrega (empenho_id, nf, valor, etapa)
+  select id, '777', 1000, 'aguardando_entrega' from public.empenho where codigo = '2026NE009301' returning id`)
+let p1 = await um(ADMIN, `select etapa, dias, aguardando from public.v_empenho where codigo = '2026NE009301'`)
+assert.equal(p1.etapa, 'enviada')                  // NF registrada, material não recebido
+assert.equal(p1.dias, -10)                         // envio há 40 dias + 30 de prazo
+assert.equal(p1.aguardando, 'Entrega do fornecedor')
+await como(ADMIN, `update public.entrega set etapa = 'aguardando_trem', prazo = current_date + 12 where id = ${en9301.id}`)
+p1 = await um(ADMIN, `select etapa, dias, aguardando, etapa_detalhe from public.v_empenho where codigo = '2026NE009301'`)
+assert.equal(p1.etapa, 'entregue')
+assert.match(p1.aguardando, /^Nomear TREM/)
+assert.equal(p1.dias, 12)
+assert.equal(p1.etapa_detalhe, 'Entregue · sem TREM')
+const t9301 = await um(ADMIN, `insert into public.trem (numero, entrega_id, nomeado_em) values (301, ${en9301.id}, current_date) returning id, codigo, prazo`)
+p1 = await um(ADMIN, `select dias, aguardando, etapa_detalhe, prazo_atual, liquidado_com_trem_aberto from public.v_empenho where codigo = '2026NE009301'`)
+assert.equal(p1.aguardando, `Concluir ${t9301.codigo}`)
+assert.equal(p1.etapa_detalhe, 'Entregue · TREM em exame')
+assert.equal(String(p1.prazo_atual), String(t9301.prazo))
+await como(ADMIN, `update public.empenho set siafi_liquidado = 1000 where codigo = '2026NE009301'`)
+p1 = await um(ADMIN, `select aguardando, liquidado_com_trem_aberto from public.v_empenho where codigo = '2026NE009301'`)
+assert.equal(p1.liquidado_com_trem_aberto, true)
+assert.match(p1.aguardando, /já liquidado no SIAFI/)
+const p2 = await um(ADMIN, `select dias, aguardando from public.v_empenho where codigo = '2026NE009302'`)
+assert.equal(p2.dias, -7)                          // emitida há 10 dias, 3 para enviar
+assert.equal(p2.aguardando, 'Enviar a NE ao fornecedor')
+console.log('ok permanente exige TREM; dias = prazo do passo pendente')
+
 console.log('\nTodos os testes do banco passaram.')

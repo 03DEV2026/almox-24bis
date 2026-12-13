@@ -290,6 +290,7 @@ export function Ficha({ modulo, id, onFechar, onAlterado }: { modulo: Modulo; id
               {modulo.colunas.map(c => (
                 <div key={c.campo}><span className="rotulo">{c.titulo}</span><Valor tipo={c.tipo} v={linha[c.campo]} /></div>
               ))}
+              {linha.aguardando && <div className="largo"><span className="rotulo">Próximo passo</span><strong>{String(linha.aguardando)}</strong>{linha.prazo_atual ? <> até <Valor tipo="data" v={linha.prazo_atual} /></> : null}</div>}
               {modEtapa && <div><span className="rotulo">Prazo da etapa</span><Valor tipo="data" v={linha.prazo} /></div>}
               {modEtapa && <div><span className="rotulo">Dias na etapa</span><Valor tipo="numero" v={linha.dias_na_etapa} /></div>}
               {modulo.campos.filter(c => !modulo.colunas.some(k => k.campo === c.campo) && c.tipo !== 'ref' && c.campo !== 'codigo' && linha[c.campo] !== null && linha[c.campo] !== undefined && linha[c.campo] !== '')
