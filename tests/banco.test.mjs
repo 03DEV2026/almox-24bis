@@ -312,27 +312,28 @@ console.log('ok entregas e TREMs mostram os itens da NE')
 // NE paga (9205): bem gerado no depósito, carga do almox
 let bens = (await como(ADMIN, `select descricao, quantidade, etapa, detentor, ne from public.v_bem where ne = '2026NE009205'`)).rows
 assert.deepEqual(bens.map(b => [b.descricao, b.quantidade, b.etapa, b.detentor]), [['MESA ESCRITORIO', 1, 'deposito', 'Depósito']])
-// NE 9201 enviada, sem entrega: nada ainda
-assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201'`)).n, 0)
+// NE 9201 enviada, sem entrega: o item vira bem "Previsto"
+assert.deepEqual((await como(ADMIN, `select descricao, quantidade, etapa from public.v_bem where ne = '2026NE009201'`)).rows
+  .map(b => [b.descricao, b.etapa]), [['MICROCOMPUTADOR', 'previsto']])
 // bem lançado antes (planilha) com a mesma NF é aproveitado; o resto vira bem novo aguardando TREM
 await como(ADMIN, `insert into public.bem (descricao, quantidade, nf, etapa) values ('Computador', 1, '555.0', 'aguardando_trem')`)
 await como(ADMIN, `insert into public.entrega (empenho_id, nf, valor, etapa)
   select id, '555', 1500, 'aguardando_trem' from public.empenho where codigo = '2026NE009201'`)
-bens = (await como(ADMIN, `select codigo, descricao, quantidade, etapa, nf, item_numero from public.v_bem where ne = '2026NE009201' order by id`)).rows
-assert.equal(bens.length, 1)                       // item tem 1 un. (reimportado com 1): o bem antigo cobre
+bens = (await como(ADMIN, `select codigo, descricao, quantidade, etapa, nf, item_numero from public.v_bem where ne = '2026NE009201' and not cancelado order by id`)).rows
+assert.equal(bens.length, 1)                       // item tem 1 un.: o bem antigo cobre e o previsto é cancelado
 assert.equal(bens[0].descricao, 'Computador')
 assert.equal(bens[0].nf, '555')
 assert.equal(bens[0].item_numero, 1)
 // item com mais unidades: completa com bem novo
 await como(ADMIN, `update public.empenho_item set quantidade = 3 where empenho_id = (select id from public.empenho where codigo = '2026NE009201')`)
 await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009201'`)
-bens = (await como(ADMIN, `select descricao, quantidade, etapa from public.v_bem where ne = '2026NE009201' order by id`)).rows
+bens = (await como(ADMIN, `select descricao, quantidade, etapa from public.v_bem where ne = '2026NE009201' and not cancelado order by id`)).rows
 assert.deepEqual(bens.map(b => [b.descricao, b.quantidade, b.etapa]), [['Computador', 1, 'aguardando_trem'], ['MICROCOMPUTADOR', 2, 'aguardando_trem']])
 // bem ⇄ TREM: o TREM da entrega aparece no bem; nome = descrição do item da NE
 const tb = await um(ADMIN, `insert into public.trem (numero, entrega_id, nomeado_em)
   select 555, en.id, current_date from public.entrega en join public.empenho e on e.id = en.empenho_id
    where e.codigo = '2026NE009201' returning codigo`)
-const bt = await um(ADMIN, `select trem, bem_nome, item_descricao, detentor from public.v_bem where ne = '2026NE009201' order by id limit 1`)
+const bt = await um(ADMIN, `select trem, bem_nome, item_descricao, detentor from public.v_bem where ne = '2026NE009201' and not cancelado order by id limit 1`)
 assert.equal(bt.trem, tb.codigo)
 assert.equal(bt.bem_nome, bt.item_descricao)
 assert.equal(bt.detentor, 'Depósito')
@@ -341,15 +342,22 @@ await como(ADMIN, `insert into public.empenho (codigo, ug, nd, valor, emitido_em
   select '2026NE009210', ug, '449052', 300, current_date, fornecedor_id from public.empenho where codigo = '2026NE009201'`)
 await como(ADMIN, `insert into public.empenho_item (empenho_id, numero, descricao, tipo, quantidade, valor_unitario, valor_total)
   select id, 1, 'VENTILADOR, PAREDE', 'permanente', 3, 100, 300 from public.empenho where codigo = '2026NE009210'`)
-await como(ADMIN, `insert into public.bem (descricao, quantidade, etapa, empenho_item_id)
-  select 'VENTILADORES', 3, 'previsto', i.id from public.empenho_item i join public.empenho e on e.id = i.empenho_id where e.codigo = '2026NE009210'`)
+assert.deepEqual((await como(ADMIN, `select descricao, quantidade, etapa from public.v_bem where ne = '2026NE009210'`)).rows
+  .map(b => [b.descricao, b.quantidade, b.etapa]), [['VENTILADOR', 3, 'previsto']])
 await como(ADMIN, `insert into public.entrega (empenho_id, nf, valor, etapa)
   select id, '999', 300, 'aguardando_trem' from public.empenho where codigo = '2026NE009210'`)
 bens = (await como(ADMIN, `select descricao, quantidade, etapa, nf from public.v_bem where ne = '2026NE009210' and not cancelado`)).rows
-assert.deepEqual(bens.map(b => [b.descricao, b.quantidade, b.etapa, b.nf]), [['VENTILADORES', 3, 'aguardando_trem', '999']])
+assert.deepEqual(bens.map(b => [b.descricao, b.quantidade, b.etapa, b.nf]), [['VENTILADOR', 3, 'aguardando_trem', '999']])
+// NE anulada: previstos dela são cancelados
+await como(ADMIN, `insert into public.empenho (codigo, ug, nd, valor, emitido_em, fornecedor_id)
+  select '2026NE009211', ug, '449052', 100, current_date, fornecedor_id from public.empenho where codigo = '2026NE009201'`)
+await como(ADMIN, `insert into public.empenho_item (empenho_id, numero, descricao, tipo, quantidade, valor_unitario, valor_total)
+  select id, 1, 'TRIPE, ALUMINIO', 'permanente', 2, 50, 100 from public.empenho where codigo = '2026NE009211'`)
+await como(ADMIN, `update public.empenho set valor = 0 where codigo = '2026NE009211'`)
+assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009211' and not cancelado`)).n, 0)
 // rodar de novo não duplica
 await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009201'`)
-assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201'`)).n, 2)
+assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201' and not cancelado`)).n, 2)
 assert.equal((await um(ADMIN, `select app.bem_combina('Web Cam', 'CAMERA VIDEOCONFERENCIA, CARACTERISTICAS ADICIONAIS WEBCAM USB') ok`)).ok, true)
 // sobra única na mesma NF: "Receiver" (planilha) é o único item sem bem da NE 9205 → liga, não duplica
 await como(ADMIN, `update public.bem set cancelado = true, motivo_cancelamento = 'teste' where descricao = 'MESA ESCRITORIO'`)
