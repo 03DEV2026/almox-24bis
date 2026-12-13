@@ -87,6 +87,10 @@ const vinculosEmpenho: Modulo['vinculos'] = [
     colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'nf', titulo: 'NF' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }, { campo: 'situacao', titulo: 'Situação', tipo: 'situacao' }],
   },
   {
+    titulo: 'Bens permanentes', modulo: 'carga', visao: 'v_bem', campoFk: 'empenho_id',
+    colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'descricao', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'destino', titulo: 'Destino' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
+  },
+  {
     titulo: 'Plano EPC (reempenho)', modulo: 'epc', visao: 'v_epc', campoFk: 'empenho_origem_id', novo: { campoFk: 'empenho_origem_id' },
     colunas: [{ campo: 'item', titulo: 'Item' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'valor_total', titulo: 'Total', tipo: 'moeda' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
   },
@@ -304,10 +308,18 @@ export const MODULOS: Modulo[] = [
   {
     chave: 'carga', icone: Boxes, titulo: 'Bens permanentes', singular: 'Bem permanente', grupo: 'Material', sigla: 'BEM',
     tabela: 'bem', visao: 'v_bem', etapas: 'bem',
-    descricao: 'Bens permanentes do depósito até a carga transferida para a seção ou SU.',
+    descricao: 'Bens permanentes do depósito até a carga transferida para a seção ou SU. '
+      + 'Cada item permanente de NE recebida vira bem sozinho (aproveitando o que já estava cadastrado com a mesma NF).',
     colunas: [
-      { campo: 'descricao', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' },
-      { campo: 'nf', titulo: 'NF' }, { campo: 'destino', titulo: 'Destino' }, { campo: 'detentor', titulo: 'Detentor' },
+      { campo: 'descricao', titulo: 'Bem' }, { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero', largura: 60 },
+      { campo: 'valor_total', titulo: 'Valor', tipo: 'moeda', largura: 110 },
+      { campo: 'ne', titulo: 'NE', largura: 120 }, { campo: 'ug', titulo: 'UG', filtro: 'lista', largura: 72 },
+      { campo: 'nf', titulo: 'NF', largura: 80 },
+      { campo: 'destino', titulo: 'Destino', filtro: 'lista', largura: 96 },
+      { campo: 'detentor', titulo: 'Detentor', filtro: 'lista', largura: 96 },
+      { campo: 'fornecedor', titulo: 'Fornecedor', soFicha: true },
+      { campo: 'item_descricao', titulo: 'Item da NE (SIAFI)', soFicha: true },
+      { campo: 'valor_unitario', titulo: 'Valor unitário', tipo: 'moeda', soFicha: true },
     ],
     campos: [
       { campo: 'descricao', titulo: 'Bem', tipo: 'texto', obrigatorio: true },
@@ -315,6 +327,7 @@ export const MODULOS: Modulo[] = [
       { campo: 'patrimonio', titulo: 'Nº de patrimônio (Siscofis)', tipo: 'texto' },
       { campo: 'entrega_id', titulo: 'Entrega (NF)', tipo: 'ref', ref: REF.entrega },
       { campo: 'nf', titulo: 'NF (texto)', tipo: 'texto' },
+      { campo: 'valor_unitario', titulo: 'Valor unitário', tipo: 'moeda' },
       { campo: 'secao_destino_id', titulo: 'Destino designado', tipo: 'ref', ref: REF.secao },
       { campo: 'secao_detentora_id', titulo: 'Detentor atual', tipo: 'ref', ref: REF.secao }, obs,
     ],
@@ -322,8 +335,9 @@ export const MODULOS: Modulo[] = [
       titulo: 'Distribuição (DIEx)', modulo: 'distribuicao', visao: 'v_movimentacao', campoFk: 'bem_id', novo: { campoFk: 'bem_id' },
       colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'destino', titulo: 'Destino' }, { campo: 'diex', titulo: 'DIEx' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
     }],
-    buscaEm: ['codigo', 'descricao', 'nf', 'destino', 'patrimonio'],
+    buscaEm: ['codigo', 'descricao', 'nf', 'ne', 'destino', 'patrimonio', 'item_descricao'],
     filtrosRapidos: [
+      { rotulo: 'Sem NE vinculada', aplicar: { empenho_item_id: null } },
       { rotulo: 'Aguardando TREM', aplicar: { etapa: 'aguardando_trem' } },
       { rotulo: 'No depósito', aplicar: { etapa: 'deposito' } },
       { rotulo: 'Falta transferir a carga', aplicar: { etapa: 'diex_fisc_adm' } },

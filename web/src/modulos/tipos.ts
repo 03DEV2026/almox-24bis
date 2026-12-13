@@ -13,6 +13,7 @@ export type Coluna = {
   ordenarPor?: string // campo usado na ordenação (ex.: etapa_ordem para a coluna Etapa)
   largura?: number // largura inicial em px
   dica?: string // campo cujo valor aparece ao passar o mouse na célula (ex.: próximo passo)
+  soFicha?: boolean // só aparece na ficha, não na lista
 }
 
 export type Campo = {

@@ -12,11 +12,12 @@ const POR_PAGINA = 60
 
 // ---------- colunas ----------
 export function colunasDaLista(modulo: Modulo): Coluna[] {
-  if (modulo.colunasCompletas) return modulo.colunas
+  const colunas = modulo.colunas.filter(c => !c.soFicha)
+  if (modulo.colunasCompletas) return colunas
   const comEtapa = Boolean(etapasDoModulo(modulo))
   return [
     ...(modulo.semCodigo ? [] : [{ campo: 'codigo', titulo: 'Código' }]),
-    ...modulo.colunas,
+    ...colunas,
     ...(comEtapa
       ? [
           { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' as const },

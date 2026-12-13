@@ -241,21 +241,21 @@ const itens = [
   { ug: '160105', codigo: '2026NE999999', numero: 1, item_compra: '00060', descricao: 'NE QUE NAO EXISTE', quantidade: 1, valor_unitario: 1, valor_total: 1 },
 ]
 const ri = (await um(ADMIN, `select public.importar_siafi_itens($1::jsonb) r`, [JSON.stringify(itens)])).r
-assert.equal(ri.itens_novos, 2)
-assert.equal(ri.empenhos, 2)
+assert.equal(ri.itens_novos, 3)                    // permanente de NE paga também entra (vira bem)
+assert.equal(ri.empenhos, 3)
 assert.equal(ri.ignorados_saude, 2)
 assert.equal(ri.ignorados_alimentacao, 1)
 assert.equal(ri.ignorados_servico, 1)
-assert.equal(ri.ignorados_pagos_ou_anulados, 1)
+assert.equal(ri.ignorados_pagos_ou_anulados, 0)
 assert.equal(ri.ignorados_sem_ne, 1)
 const lst = (await como(ADMIN, `select ne, numero, tipo, descricao, quantidade, a_entregar from public.v_empenho_item where ne like '2026NE0092%' order by ne, numero`)).rows
-assert.deepEqual(lst.map(r => [r.ne, r.tipo]), [['2026NE009201', 'permanente'], ['2026NE009202', 'consumo']])
+assert.deepEqual(lst.map(r => [r.ne, r.tipo]), [['2026NE009201', 'permanente'], ['2026NE009202', 'consumo'], ['2026NE009205', 'permanente']])
 assert.equal(Number(lst[0].a_entregar), 2)
 // reimportar com anulação parcial atualiza, sem duplicar
 itens[0].quantidade = 1; itens[0].valor_total = 1500
 const ri2 = (await um(ADMIN, `select public.importar_siafi_itens($1::jsonb) r`, [JSON.stringify(itens)])).r
 assert.equal(ri2.itens_novos, 0)
-assert.equal(ri2.itens_atualizados, 2)
+assert.equal(ri2.itens_atualizados, 3)
 assert.equal(Number((await um(ADMIN, `select quantidade from public.v_empenho_item where ne = '2026NE009201'`)).quantidade), 1)
 await assert.rejects(como(LEITOR, `select public.importar_siafi_itens('[]'::jsonb)`), /permiss/)
 await assert.rejects(como(ADMIN, `delete from public.empenho_item`).then(r => { if (r.affectedRows) throw new Error('apagou') ; throw new Error('sem permissão') }), /permiss/)
@@ -307,5 +307,40 @@ const ant = await um(ADMIN, `select itens, material from public.v_entrega where 
 if (ant) assert.equal(ant.itens, ant.material)
 console.log('ok entregas e TREMs mostram os itens da NE')
 
+
+// 14. Bens permanentes a partir dos itens das NEs recebidas
+// NE paga (9205): bem gerado no depósito, carga do almox
+let bens = (await como(ADMIN, `select descricao, quantidade, etapa, detentor, ne from public.v_bem where ne = '2026NE009205'`)).rows
+assert.deepEqual(bens.map(b => [b.descricao, b.quantidade, b.etapa, b.detentor]), [['MESA ESCRITORIO', 1, 'deposito', 'ALMOX']])
+// NE 9201 enviada, sem entrega: nada ainda
+assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201'`)).n, 0)
+// bem lançado antes (planilha) com a mesma NF é aproveitado; o resto vira bem novo aguardando TREM
+await como(ADMIN, `insert into public.bem (descricao, quantidade, nf, etapa) values ('Computador', 1, '555.0', 'aguardando_trem')`)
+await como(ADMIN, `insert into public.entrega (empenho_id, nf, valor, etapa)
+  select id, '555', 1500, 'aguardando_trem' from public.empenho where codigo = '2026NE009201'`)
+bens = (await como(ADMIN, `select codigo, descricao, quantidade, etapa, nf, item_numero from public.v_bem where ne = '2026NE009201' order by id`)).rows
+assert.equal(bens.length, 1)                       // item tem 1 un. (reimportado com 1): o bem antigo cobre
+assert.equal(bens[0].descricao, 'Computador')
+assert.equal(bens[0].nf, '555')
+assert.equal(bens[0].item_numero, 1)
+// item com mais unidades: completa com bem novo
+await como(ADMIN, `update public.empenho_item set quantidade = 3 where empenho_id = (select id from public.empenho where codigo = '2026NE009201')`)
+await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009201'`)
+bens = (await como(ADMIN, `select descricao, quantidade, etapa from public.v_bem where ne = '2026NE009201' order by id`)).rows
+assert.deepEqual(bens.map(b => [b.descricao, b.quantidade, b.etapa]), [['Computador', 1, 'aguardando_trem'], ['MICROCOMPUTADOR', 2, 'aguardando_trem']])
+// rodar de novo não duplica
+await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009201'`)
+assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201'`)).n, 2)
+assert.equal((await um(ADMIN, `select app.bem_combina('Web Cam', 'CAMERA VIDEOCONFERENCIA, CARACTERISTICAS ADICIONAIS WEBCAM USB') ok`)).ok, true)
+// sobra única na mesma NF: "Receiver" (planilha) é o único item sem bem da NE 9205 → liga, não duplica
+await como(ADMIN, `update public.bem set cancelado = true, motivo_cancelamento = 'teste' where descricao = 'MESA ESCRITORIO'`)
+await como(ADMIN, `insert into public.bem (descricao, quantidade, nf, etapa) values ('Receiver para Som', 1, '777.0', 'designado')`)
+await como(ADMIN, `insert into public.entrega (empenho_id, nf, valor, etapa)
+  select id, '777', 400, 'enviada_tesouraria' from public.empenho where codigo = '2026NE009205'`)
+await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009205'`)
+bens = (await como(ADMIN, `select descricao, etapa from public.v_bem where ne = '2026NE009205' and not cancelado`)).rows
+assert.deepEqual(bens.map(b => [b.descricao, b.etapa]), [['Receiver para Som', 'designado']])
+assert.equal((await um(ADMIN, `select app.bem_combina('Cadeira de Escritório', 'MESA ESCRITORIO, MDP') ok`)).ok, false)
+console.log('ok bens gerados dos itens permanentes recebidos, aproveitando os já cadastrados')
 
 console.log('\nTodos os testes do banco passaram.')
