@@ -355,6 +355,20 @@ await como(ADMIN, `insert into public.empenho_item (empenho_id, numero, descrica
   select id, 1, 'TRIPE, ALUMINIO', 'permanente', 2, 50, 100 from public.empenho where codigo = '2026NE009211'`)
 await como(ADMIN, `update public.empenho set valor = 0 where codigo = '2026NE009211'`)
 assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009211' and not cancelado`)).n, 0)
+// entrega parcial: chegaram as cadeiras, as mesas não
+await como(ADMIN, `insert into public.empenho (codigo, ug, nd, valor, emitido_em, fornecedor_id)
+  select '2026NE009212', ug, '449052', 500, current_date, fornecedor_id from public.empenho where codigo = '2026NE009201'`)
+await como(ADMIN, `insert into public.empenho_item (empenho_id, numero, descricao, tipo, quantidade, valor_unitario, valor_total)
+  select id, n, d, 'permanente', q, 50, q * 50 from public.empenho, (values (1, 'MESA ESCRITORIO, MDP', 3), (2, 'CADEIRA ESCRITORIO, GIRATORIA', 2)) v(n, d, q)
+   where codigo = '2026NE009212'`)
+await como(ADMIN, `update public.empenho_item set quantidade_entregue = case numero when 2 then 2 else 0 end
+  where empenho_id = (select id from public.empenho where codigo = '2026NE009212')`)
+await como(ADMIN, `insert into public.entrega (empenho_id, valor, etapa) select id, 100, 'aguardando_trem' from public.empenho where codigo = '2026NE009212'`)
+const parcial = async () => (await como(ADMIN, `select descricao, quantidade, etapa from public.v_bem where ne = '2026NE009212' and not cancelado order by descricao, etapa`)).rows
+  .map(b => [b.descricao, b.quantidade, b.etapa])
+assert.deepEqual(await parcial(), [['CADEIRA ESCRITORIO', 2, 'aguardando_trem'], ['MESA ESCRITORIO', 3, 'previsto']])
+await como(ADMIN, `update public.empenho_item set quantidade_entregue = 1 where numero = 1 and empenho_id = (select id from public.empenho where codigo = '2026NE009212')`)
+assert.deepEqual(await parcial(), [['CADEIRA ESCRITORIO', 2, 'aguardando_trem'], ['MESA ESCRITORIO', 1, 'aguardando_trem'], ['MESA ESCRITORIO', 2, 'previsto']])
 // rodar de novo não duplica
 await um(ADMIN, `select app.gerar_bens(id) n from public.empenho where codigo = '2026NE009201'`)
 assert.equal((await um(ADMIN, `select count(*)::int n from public.v_bem where ne = '2026NE009201' and not cancelado`)).n, 2)
