@@ -291,4 +291,21 @@ assert.equal(p2.dias, -7)                          // emitida há 10 dias, 3 par
 assert.equal(p2.aguardando, 'Enviar a NE ao fornecedor')
 console.log('ok permanente exige TREM; dias = prazo do passo pendente')
 
+// 13. Entregas e TREMs mostram os itens da NE
+await como(ADMIN, `insert into public.empenho_item (empenho_id, numero, descricao, tipo, quantidade, valor_unitario, valor_total)
+  select id, 1, 'MESA ESCRITORIO, MATERIAL MDP', 'permanente', 11, 50, 550 from public.empenho where codigo = '2026NE009301'
+  union all
+  select id, 2, 'CADEIRA ESCRITORIO - MATERIAL ACO', 'permanente', 3.5, 100, 350 from public.empenho where codigo = '2026NE009301'`)
+const ve = await um(ADMIN, `select itens from public.v_entrega where id = ${en9301.id}`)
+assert.equal(ve.itens, '11 × MESA ESCRITORIO; 3.5 × CADEIRA ESCRITORIO')
+const vt = await um(ADMIN, `select itens from public.v_trem where id = ${t9301.id}`)
+assert.equal(vt.itens, ve.itens)
+assert.equal((await como(ADMIN, `select * from public.v_trem_item where trem_id = ${t9301.id}`)).rows.length, 2)
+assert.equal((await como(ADMIN, `select * from public.v_entrega_item where entrega_id = ${en9301.id}`)).rows.length, 2)
+// sem itens na NE: mostra o texto antigo
+const ant = await um(ADMIN, `select itens, material from public.v_entrega where itens is not null and empenho_id not in (select empenho_id from public.empenho_item) limit 1`)
+if (ant) assert.equal(ant.itens, ant.material)
+console.log('ok entregas e TREMs mostram os itens da NE')
+
+
 console.log('\nTodos os testes do banco passaram.')

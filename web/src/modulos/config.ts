@@ -2,7 +2,7 @@ import {
   Archive, ArrowRightLeft, Boxes, Building2, ClipboardCheck, ClipboardList, FileSignature, FileText, Landmark,
   Package, PackageOpen, Receipt, Repeat, Shield, ShoppingCart, Tags, Truck, Users, Wallet, Zap,
 } from 'lucide-react'
-import type { Campo, Coluna, Modulo } from './tipos'
+import type { Campo, Coluna, Modulo, Vinculo } from './tipos'
 
 // ---- referências usadas em vários formulários ----
 const REF = {
@@ -71,16 +71,17 @@ const camposEmpenho: Campo[] = [
   { campo: 'ug', titulo: 'UG', tipo: 'texto' },
   obs,
 ]
+const colunasItens: Coluna[] = [
+  { campo: 'numero', titulo: 'Nº' }, { campo: 'descricao', titulo: 'Item' }, { campo: 'tipo', titulo: 'Tipo' },
+  { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'valor_unitario', titulo: 'V. unit.', tipo: 'moeda' },
+  { campo: 'valor_total', titulo: 'V. total', tipo: 'moeda' },
+]
+const itensDaNe = (visao: string, campoFk: string): Vinculo => ({
+  titulo: 'Itens da NE', modulo: 'empenhos', visao, campoFk, ordem: { campo: 'numero' }, semFicha: true, colunas: colunasItens,
+})
+
 const vinculosEmpenho: Modulo['vinculos'] = [
-  {
-    titulo: 'Itens da NE', modulo: 'empenhos', visao: 'v_empenho_item', campoFk: 'empenho_id',
-    ordem: { campo: 'numero' }, semFicha: true,
-    colunas: [
-      { campo: 'numero', titulo: 'Nº' }, { campo: 'descricao', titulo: 'Item' }, { campo: 'tipo', titulo: 'Tipo' },
-      { campo: 'quantidade', titulo: 'Qtd', tipo: 'numero' }, { campo: 'valor_unitario', titulo: 'V. unit.', tipo: 'moeda' },
-      { campo: 'valor_total', titulo: 'V. total', tipo: 'moeda' },
-    ],
-  },
+  itensDaNe('v_empenho_item', 'empenho_id'),
   {
     titulo: 'Entregas (NFs)', modulo: 'entregas', visao: 'v_entrega', campoFk: 'empenho_id', novo: { campoFk: 'empenho_id' },
     colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'nf', titulo: 'NF' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }, { campo: 'situacao', titulo: 'Situação', tipo: 'situacao' }],
@@ -214,7 +215,7 @@ export const MODULOS: Modulo[] = [
     descricao: 'Cada NF recebida: conferência, Siscofis, espelho ao Fisc Adm, TREM, assinatura do OD e Tesouraria.',
     colunas: [
       { campo: 'ne', titulo: 'NE' }, { campo: 'fornecedor', titulo: 'Fornecedor' }, { campo: 'nf', titulo: 'NF' },
-      { campo: 'material', titulo: 'Material' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'trem', titulo: 'TREM' },
+      { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'trem', titulo: 'TREM' },
     ],
     campos: [
       { campo: 'empenho_id', titulo: 'Empenho (NE)', tipo: 'ref', ref: REF.empenho, obrigatorio: true },
@@ -228,6 +229,7 @@ export const MODULOS: Modulo[] = [
       { campo: 'tesouraria_em', titulo: 'Enviada à Tesouraria em', tipo: 'data' }, obs,
     ],
     vinculos: [
+      itensDaNe('v_entrega_item', 'entrega_id'),
       {
         titulo: 'TREM', modulo: 'trem', visao: 'v_trem', campoFk: 'entrega_id', novo: { campoFk: 'entrega_id' },
         colunas: [{ campo: 'codigo', titulo: 'TREM' }, { campo: 'presidente', titulo: 'Presidente' }, { campo: 'prazo', titulo: 'Prazo', tipo: 'data' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
@@ -241,7 +243,7 @@ export const MODULOS: Modulo[] = [
         colunas: [{ campo: 'codigo', titulo: 'Código' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda' }, { campo: 'etapa_nome', titulo: 'Etapa', tipo: 'etapa' }],
       },
     ],
-    buscaEm: ['codigo', 'ne', 'nf', 'fornecedor', 'material', 'nup'],
+    buscaEm: ['codigo', 'ne', 'nf', 'fornecedor', 'itens', 'nup'],
     filtrosRapidos: [
       { rotulo: 'Aguardando TREM', aplicar: { etapa: 'aguardando_trem' } },
       { rotulo: 'Para assinatura do OD', aplicar: { etapa: 'trem_concluido' } },
@@ -254,7 +256,7 @@ export const MODULOS: Modulo[] = [
     tabela: 'trem', visao: 'v_trem',
     descricao: 'Termos de Recebimento e Exame de Material: comissão (1 oficial e 2 sargentos), prazo e rodízio.',
     colunas: [
-      { campo: 'documento', titulo: 'NF/guia' }, { campo: 'material', titulo: 'Material' },
+      { campo: 'documento', titulo: 'NF/guia' },
       { campo: 'presidente', titulo: 'Presidente' }, { campo: 'membros', titulo: 'Membros' },
       { campo: 'nomeado_em', titulo: 'Nomeado em', tipo: 'data' },
     ],
@@ -263,7 +265,7 @@ export const MODULOS: Modulo[] = [
       { campo: 'entrega_id', titulo: 'Entrega (NF)', tipo: 'ref', ref: REF.entrega },
       { campo: 'guia_id', titulo: 'Guia de fornecimento', tipo: 'ref', ref: REF.guia },
       { campo: 'documento', titulo: 'NF/guia (texto)', tipo: 'texto' },
-      { campo: 'material', titulo: 'Material', tipo: 'texto', obrigatorio: true },
+      { campo: 'material', titulo: 'Material (texto livre)', tipo: 'texto', ajuda: 'Os itens vêm da NE da entrega; use só para guia ou material sem NE' },
       { campo: 'nomeado_em', titulo: 'Nomeado em', tipo: 'data', obrigatorio: true },
       { campo: 'concluido_em', titulo: 'Concluído em', tipo: 'data' },
       {
@@ -273,7 +275,8 @@ export const MODULOS: Modulo[] = [
         ],
       }, obs,
     ],
-    buscaEm: ['codigo', 'documento', 'material', 'presidente', 'membros'],
+    vinculos: [itensDaNe('v_trem_item', 'trem_id')],
+    buscaEm: ['codigo', 'documento', 'ne', 'itens', 'presidente', 'membros'],
     ordem: { campo: 'numero', asc: false },
     filtrosRapidos: [{ rotulo: 'Abertos', aplicar: {}, situacoes: ['no_prazo', 'atencao', 'atrasado', 'sem_prazo'] }],
   },
