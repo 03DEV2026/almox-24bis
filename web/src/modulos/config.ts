@@ -6,7 +6,7 @@ import type { Campo, Coluna, Modulo } from './tipos'
 
 // ---- referências usadas em vários formulários ----
 const REF = {
-  fornecedor: { tabela: 'fornecedor', rotulo: 'nome' },
+  fornecedor: { tabela: 'fornecedor', rotulo: 'nome', filtro: { ativo: true } },
   secao: { tabela: 'secao', rotulo: 'sigla' },
   empenho: { tabela: 'empenho', rotulo: 'codigo', extra: 'ug' },
   empenhoEpc: { tabela: 'empenho', rotulo: 'codigo', extra: 'ug', filtro: { epc: true } },

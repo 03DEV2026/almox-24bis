@@ -151,4 +151,14 @@ assert.equal(ne777[1].prazo, null)
 await assert.rejects(como(LEITOR, `select public.importar_siafi_ne('[]'::jsonb)`), /permiss/)
 console.log('ok importação do SIAFI')
 
+// 8. Fornecedor da planilha (CNPJ só com números, nome abreviado) recebe a razão social do SIAFI
+await como(ADMIN, `insert into public.fornecedor (cnpj, nome) values ('49287699000101', 'VALE COMERCIO')`)
+await como(ADMIN, `insert into public.empenho (codigo, ug, valor, fornecedor_id) select '2026NE001081', '167105', 1191, id from public.fornecedor where cnpj = '49287699000101'`)
+const imp2 = await um(ADMIN, `select public.importar_siafi_ne('${JSON.stringify([{ ug: '167105', codigo: '2026NE001081', tipo: 'ORDINARIO', emissao: '2026-11-01', valor: 1191, cnpj: '49.287.699/0001-01', favorecido: 'VALE COMERCIO DE MATERIAIS LTDA', obs: 'MATERIAL', enquadramento: 'DISCRICIONÁRIA', nd: '339030', situacao: 'ATIVA' }])}'::jsonb) r`)
+assert.equal(imp2.r.fornecedores_novos, 0)
+assert.equal(imp2.r.fornecedores_renomeados, 1)
+const ne1081 = await um(ADMIN, `select fornecedor from public.v_empenho where codigo = '2026NE001081'`)
+assert.equal(ne1081.fornecedor, 'VALE COMERCIO DE MATERIAIS LTDA')
+console.log('ok razão social do SIAFI substitui o nome abreviado')
+
 console.log('\nTodos os testes do banco passaram.')

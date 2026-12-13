@@ -56,7 +56,11 @@ export function Formulario({ modulo, id, inicial, onFechar, onSalvo }: {
         }))
         // garante que o valor atual aparece mesmo fora do filtro
         const atual = base[c.campo]
-        if (atual && !refs[c.campo].some(o => o.id === atual)) refs[c.campo].unshift({ id: atual, rotulo: `#${atual}` })
+        if (atual && !refs[c.campo].some(o => o.id === atual)) {
+          const { data: r } = await supabase.from(c.ref!.tabela).select(`id, ${rotulo}${extra ? `, ${extra}` : ''}`).eq('id', atual).maybeSingle()
+          const l = r as Linha | null
+          refs[c.campo].unshift({ id: atual, rotulo: l ? [l[rotulo] ?? atual, extra ? l[extra] : null].filter(Boolean).join(' · ') : `#${atual}` })
+        }
       }))
       if (!ativo) return
       setValores(v)
