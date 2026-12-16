@@ -57,7 +57,7 @@ const camposEmpenho: Campo[] = [
   { campo: 'contrato_id', titulo: 'Contrato', tipo: 'ref', ref: REF.contrato },
   { campo: 'epc', titulo: 'Empenho de proteção de crédito (EPC)', tipo: 'sim_nao' },
   { campo: 'restos_a_pagar', titulo: 'Inscrito em restos a pagar', tipo: 'sim_nao' },
-  { campo: 'controle_almox', titulo: 'Acompanhado pelo almox', tipo: 'sim_nao', ajuda: 'Não = empenho de outra seção, só registrado. Material permanente (4490.52) é sempre Sim: o almox é corresponsável' },
+  { campo: 'controle_almox', titulo: 'Acompanhado pelo almox', tipo: 'sim_nao', ajuda: 'Não = empenho de outra seção, só registrado. Material permanente (4490.52) é sempre Sim: o ALMOX é corresponsável (também nos empenhos do PO)' },
   {
     campo: 'tipo_ne', titulo: 'Tipo de NE', tipo: 'opcoes', opcoes: [
       { valor: 'ORDINARIO', rotulo: 'Ordinário' }, { valor: 'ESTIMATIVO', rotulo: 'Estimativo' }, { valor: 'GLOBAL', rotulo: 'Global' },
