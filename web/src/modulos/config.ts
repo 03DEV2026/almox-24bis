@@ -52,7 +52,7 @@ const camposEmpenho: Campo[] = [
   { campo: 'nup', titulo: 'NUP', tipo: 'texto' },
   { campo: 'emitido_em', titulo: 'Emissão', tipo: 'data' },
   { campo: 'enviado_em', titulo: 'Enviada ao fornecedor em', tipo: 'data' },
-  { campo: 'prazo_entrega', titulo: 'Prazo de entrega', tipo: 'data' },
+  { campo: 'prazo_entrega', titulo: 'Prazo de entrega', tipo: 'data', ajuda: 'Em branco: 30 dias após a emissão da NE. Preencha só se houver outra previsão.' },
   { campo: 'requisicao_id', titulo: 'Requisição', tipo: 'ref', ref: REF.requisicao },
   { campo: 'contrato_id', titulo: 'Contrato', tipo: 'ref', ref: REF.contrato },
   { campo: 'epc', titulo: 'Empenho de proteção de crédito (EPC)', tipo: 'sim_nao' },

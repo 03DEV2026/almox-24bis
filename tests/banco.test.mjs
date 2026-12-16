@@ -424,6 +424,8 @@ await como(ADMIN, `update public.empenho set secao_id = (select id from public.s
 cr = await um(ADMIN, `select controle_almox, corresponsavel from public.v_empenho where codigo = '2026NE009251'`)
 assert.equal(cr.controle_almox, true)
 assert.equal(cr.corresponsavel, 'ALMOX')
-console.log('ok permanente e PO têm o ALMOX como corresponsável')
+await como(ADMIN, `update public.empenho set emitido_em = '2026-11-01', enviado_em = '2026-11-20', etapa = 'enviada' where codigo = '2026NE009251'`)
+assert.equal((await um(ADMIN, `select entrega_prazo::text p from public.v_empenho where codigo = '2026NE009251'`)).p, '2026-12-01')
+console.log('ok permanente e PO têm o ALMOX como corresponsável; prazo de entrega = emissão + 30')
 
 console.log('\nTodos os testes do banco passaram.')
