@@ -440,9 +440,9 @@ export function Lista({ modulo, versao, onNovo }: { modulo: Modulo; versao: numb
           </thead>
           <tbody>
             {linhas.map(l => (
-              <tr key={l.id} className={[l.cancelado ? 'cancelada' : '', l.situacao ? `sit-${l.situacao}` : ''].join(' ').trim()} onClick={() => nav(`/${modulo.chave}/${l.id}${window.location.search}`)}>
+              <tr key={l.id} className={[l.cancelado ? 'cancelada' : '', l.situacao ? `sit-${l.situacao}` : '', modulo.linhaClasse?.classes[l[modulo.linhaClasse.campo]] ?? ''].join(' ').trim()} onClick={() => nav(`/${modulo.chave}/${l.id}${window.location.search}`)}>
                 {colunas.map(c => {
-                  const v = l[c.campo]
+                  const v = c.vazioQuando && c.vazioQuando.valores.includes(l[c.vazioQuando.campo]) ? null : l[c.campo]
                   const texto = !c.tipo || c.tipo === 'texto'
                   return (
                     <td key={c.campo} className={`col-${c.campo}`} data-v={typeof v === 'string' ? v : undefined} title={c.dica && l[c.dica] ? `Próximo passo: ${l[c.dica]}` : texto && v ? String(v) : undefined}>

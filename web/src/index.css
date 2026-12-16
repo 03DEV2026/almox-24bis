@@ -364,6 +364,11 @@ input, select, textarea { border-radius: 8px; }
 .tabela.grade tbody tr.sit-concluido td { color: var(--discreto); }
 .tabela.grade tbody tr.sit-atrasado:hover td, .tabela.grade tbody tr.sit-atencao:hover td { background: #f0f5ef; }
 
+/* empenho entregue: linha inteira em verde claro */
+.tabela.grade tbody tr.linha-entregue td, .tabela.grade tbody tr.linha-entregue:nth-child(even) td { background: #e8f5ea; }
+.tabela.grade tbody tr.linha-entregue td:first-child { box-shadow: inset 4px 0 0 #4f9a5d; }
+.tabela.grade tbody tr.linha-entregue:hover td { background: #d9eedc; }
+
 /* informações-chave em destaque */
 .tabela.grade td.col-codigo, .tabela.grade td.col-ne { font-weight: 650; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; color: #24313b; }
 .tabela.grade td.col-fornecedor { font-weight: 500; }

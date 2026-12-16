@@ -16,6 +16,7 @@ export type Coluna = {
   soFicha?: boolean // só aparece na ficha, não na lista
   soLista?: boolean // só aparece na lista (a ficha mostra de outro jeito)
   corPor?: string // campo que define a cor da célula (falta · exame · ok)
+  vazioQuando?: { campo: string; valores: string[] } // célula em branco quando outro campo tem um destes valores
   editavel?: boolean // editável direto na lista de vínculo (ver Vinculo.tabelaEdicao)
 }
 
@@ -48,6 +49,7 @@ export type FiltroRapido = {
 }
 
 export type Modulo = {
+  linhaClasse?: { campo: string; classes: Record<string, string> } // classe da linha conforme um campo (ex.: entregue → verde)
   chave: string // rota: /empenhos
   titulo: string
   singular: string

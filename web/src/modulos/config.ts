@@ -38,8 +38,8 @@ const colunasEmpenho: Coluna[] = [
   { campo: 'etapa_nome', titulo: 'Etapa (interna)', soFicha: true },
   { campo: 'contrato', titulo: 'Contrato', soFicha: true },
   { campo: 'situacao', titulo: 'Situação', tipo: 'situacao', largura: 96 },
-  { campo: 'entrega_prazo', titulo: 'Prazo de Entrega', tipo: 'data', largura: 96 },
-  { campo: 'dias', titulo: 'Dias', tipo: 'dias', largura: 70, dica: 'aguardando' },
+  { campo: 'entrega_prazo', titulo: 'Prazo de Entrega', tipo: 'data', largura: 96, vazioQuando: { campo: 'entrega_status', valores: ['Entregue'] } },
+  { campo: 'dias', titulo: 'Dias', tipo: 'dias', largura: 70, dica: 'aguardando', vazioQuando: { campo: 'entrega_status', valores: ['Entregue'] } },
 ]
 const camposEmpenho: Campo[] = [
   { campo: 'codigo', titulo: 'Número da NE', tipo: 'texto', obrigatorio: true, ajuda: 'Como no SIAFI: 2026NE001104' },
@@ -135,6 +135,7 @@ export const MODULOS: Modulo[] = [
   {
     chave: 'empenhos', icone: FileText, titulo: 'Empenhos', singular: 'Empenho', grupo: 'Orçamento', sigla: 'NE',
     tabela: 'empenho', visao: 'v_empenho', codigoDigitado: true,
+    linhaClasse: { campo: 'entrega_status', classes: { Entregue: 'linha-entregue' } },
     descricao: 'Em acompanhamento: só empenhos com saldo a liquidar no SIAFI. Dias = prazo do passo pendente (passe o mouse para ver qual). Permanente recebido exige TREM.',
     colunas: colunasEmpenho, colunasCompletas: true, campos: camposEmpenho, vinculos: vinculosEmpenho,
     buscaEm: ['codigo', 'ug', 'fornecedor', 'secao', 'nd', 'enquadramento', 'descricao', 'pi', 'nup', 'nc', 'siafi_descricao'],
